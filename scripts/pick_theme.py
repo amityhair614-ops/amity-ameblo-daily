@@ -9,6 +9,8 @@ import csv
 import json
 import re
 import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from collections import Counter
 from pathlib import Path
 
@@ -17,7 +19,7 @@ RECENT = 7
 SAME_CATEGORY_LIMIT = 3
 GENERIC_WORDS = {"髪", "毛先"}  # 中心の語として扱わない
 NEAR_LIMIT = 0.35  # 過去記事と言葉の重なりがこれ以上なら「近い」
-BUY_TYPES = {"選び方・比較", "商品の使い方"}
+BUY_TYPES = {"選び方・比較", "商品の使い方", "季節・行事"}  # 季節・行事は季節のおすすめアイテム記事
 PROBLEM_LIMIT = 3  # 直近7本の「悩み解決」の上限
 
 
@@ -41,6 +43,24 @@ def load_pool():
             pool.append({"category": parts[0], "main_keyword": parts[1], "worry": parts[2],
                          "type": parts[3] if len(parts) == 4 else "悩み解決"})
     return pool
+
+
+def load_calendar(today):
+    """data/season_calendar.md のうち今月の行と、15日以降なら来月の行（季節・行事の記事。商品は決まっている）。
+    15日以降は来月の行を先に出す（2〜3週間前から書くため）"""
+    path = ROOT / "data/season_calendar.md"
+    if not path.exists():
+        return []
+    months = {today.month} | ({today.month % 12 + 1} if today.day >= 15 else set())
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        parts = [p.strip() for p in line.split("｜")]
+        if len(parts) == 5 and parts[0].isdigit() and int(parts[0]) in months:
+            rows.append({"category": parts[1], "main_keyword": parts[2], "worry": parts[3], "type": "季節・行事",
+                         "season_products": [x for x in parts[4].split(";") if x],
+                         "first": int(parts[0]) == (today.month % 12 + 1 if today.day >= 15 else today.month),
+                         "month": int(parts[0])})
+    return rows
 
 
 def load_csv(name):
@@ -95,7 +115,9 @@ def type_penalty(t, types, last_type):
 
 def main():
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else 10
-    pool, history = load_pool(), load_csv("theme_history.csv")
+    today = datetime.now(ZoneInfo("Asia/Tokyo")).date()
+    calendar = load_calendar(today)
+    pool, history = calendar + load_pool(), load_csv("theme_history.csv")
     history.sort(key=lambda r: r["date"])
     used = {r["main_keyword"] for r in history}
     recent = history[-RECENT:]
@@ -117,21 +139,22 @@ def main():
         core = "" if core == t["category"] or core in GENERIC_WORDS else core
         near = max(((overlap(text, r["title"] + r["theme"] + r["main_keyword"], core), r) for r in history),
                    key=lambda x: x[0], default=(0.0, None))
-        products = [l["id"] for l in links if t["category"] in l.get("category", [])]
+        products = t.get("season_products") or [l["id"] for l in links if t["category"] in l.get("category", [])]
         t.update(index=i, near=near[0], near_title=near[1]["title"] if near[1] else "",
                  blocked=recent_count[t["category"]] >= SAME_CATEGORY_LIMIT,
                  same_as_last=t["category"] == last_category, perf=perf[t["category"]],
                  recent=recent_count[t["category"]], products=products,
-                 tpen=type_penalty(t["type"], types, last_type))
+                 tpen=type_penalty(t["type"], types, last_type),
+                 season=0 if t.get("first") else 1 if "season_products" in t else 2)
         rows.append(t)
 
-    rows.sort(key=lambda t: (t["blocked"], t["tpen"] >= 3, t["near"] >= NEAR_LIMIT, t["tpen"], t["same_as_last"], -t["perf"],
+    rows.sort(key=lambda t: (t["blocked"], t["tpen"] >= 3, t["near"] >= NEAR_LIMIT and t["season"] == 2, t["tpen"], t["season"], t["same_as_last"], -t["perf"],
                              not t["products"], t["recent"], t["index"]))
     print(f"直近{RECENT}本のカテゴリ: " + "、".join(f"{c}{n}" for c, n in recent_count.most_common()))
     print(f"前回のカテゴリ: {last_category or 'なし'}　未使用テーマ: {len(rows)} 個")
     print(f"直近の記事の型: {'、'.join(types) or 'まだなし（2026-11-28 から記録）'}　前回の型: {last_type}"
           f"（前回: {last_meta.get('main_fix', '解決策の記録なし')}）")
-    print("書くとよい型: 選び方・比較 か 商品の使い方（直近7本で2本未満）" if sum(x in BUY_TYPES for x in types) < 2
+    print("書くとよい型: 季節・行事（季節のおすすめアイテム）か 選び方・比較 か 商品の使い方（直近7本で2本未満）" if sum(x in BUY_TYPES for x in types) < 2
           else "書くとよい型: 前回と違う型（rules/article_types.md）")
     if perf:
         print("反応の良いカテゴリ: " + "、".join(f"{c}({v:g})" for c, v in perf.most_common(3)))
@@ -146,7 +169,9 @@ def main():
             notes.append(f"過去記事に近い（{t['near']:.2f}「{t['near_title']}」）→ 対象か切り口を変える")
         if t["same_as_last"]:
             notes.append("前回と同じカテゴリ")
-        notes.append("登録商品: " + ("、".join(t["products"]) if t["products"] else "なし"))
+        if t["season"] < 2:
+            notes.append(f"{t['month']}月の季節のおすすめアイテム記事（data/season_calendar.md）")
+        notes.append(("すすめる商品: " if t["season"] < 2 else "登録商品: ") + ("、".join(t["products"]) if t["products"] else "なし"))
         print(f"{n}. 【{t['type']}】{t['category']}｜{t['main_keyword']}｜{t['worry']}")
         print("   " + "／".join(notes))
     if len(rows) < 10:

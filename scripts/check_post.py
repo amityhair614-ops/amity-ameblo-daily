@@ -38,7 +38,7 @@ TITLE_SIMILARITY_LIMIT = 0.5
 REQUIRED_TEXT = ["よくある質問", "まとめ"]
 # 記事の型と主な解決策（rules/article_types.md）
 ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "美容師のNG集", "季節・行事", "美容室の使い方"]
-BUY_TYPES = {"選び方・比較", "商品の使い方"}
+BUY_TYPES = {"選び方・比較", "商品の使い方", "季節・行事"}  # 季節・行事は季節のおすすめアイテム記事
 MAIN_FIXES = ["乾かし方", "カット", "アイテム選び", "アイテムの使い方", "洗い方", "スタイリング", "毎日の習慣",
               "美容室での相談", "季節の対策"]
 MAX_PROBLEM_TYPE_IN_7 = 3
@@ -345,7 +345,7 @@ def variety(date, meta, html):
     if types.count("悩み解決") > MAX_PROBLEM_TYPE_IN_7:
         ng.append(f"直近7本で「悩み解決」が {types.count('悩み解決')} 本（{MAX_PROBLEM_TYPE_IN_7} 本まで）")
     if len(types) >= 7 and not BUY_TYPES & set(types):
-        ng.append("直近7本に「選び方・比較」「商品の使い方」が1本もない（2〜3本にする）")
+        ng.append("直近7本に「選び方・比較」「商品の使い方」「季節・行事」が1本もない（2〜3本にする）")
     fixes = [m.get("main_fix") for _, m, _ in recent[:2]]
     if fix and fix in fixes:
         warn.append(f"main_fix「{fix}」が直近2本と同じ（主な解決策を変える）")
