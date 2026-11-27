@@ -19,8 +19,8 @@
 12｜ドライヤー｜ドライヤー 買い替え 年末 選び方｜年末の大掃除や初売りで買いかえを考える → 今のドライヤーで困っていること別の選び方（重さ・乾く時間・温度）→ 苦手なこと｜refa-beautech-dryer-se;chemistry-dryer;magnet-dryer-zero-plus-rakuten
 
 ## 1月
-1｜ダメージ｜冬 毛先 静電気 パサつき 対策｜乾燥がいちばん強い時期の毛先のパサつきと広がり（11/15 の静電気とは別に、乾かす前と朝の仕上げの2回のケアに絞る）→ 乳液タイプの洗い流さないトリートメント｜rekera-emulsion-amazon;loa-emulsion;refa-ion-care-brush-premium
-1｜頭皮｜冬 頭皮 乾燥 かゆい｜暖房と乾燥での頭皮のつっぱり・かゆみ → 洗い方とお湯の温度 → 頭皮用ミスト（10/29 のフケ・11/10 のかゆみとは別に、冬の暖房の部屋で過ごす日に絞る）｜careness-scalp-mist-rakuten;adenovital-advanced
+1｜ダメージ｜冬 毛先 静電気 パサつき 対策｜乾燥がいちばん強い時期の毛先のパサつきと広がり（11/15 の静電気とは別に、乾かす前と朝の仕上げの2回のケアに絞る）→ 乳液タイプの洗い流さないトリートメント｜rekera-emulsion-amazon;loa-emulsion;refa-ail-brush
+1｜頭皮｜冬 頭皮 乾燥 かゆい｜暖房と乾燥での頭皮のつっぱり・かゆみ → 洗い方とお湯の温度 → 頭皮用ミスト（10/29 のフケ・11/10 のかゆみとは別に、冬の暖房の部屋で過ごす日に絞る）｜careness-scalp-mist-rakuten;adenovital-advanced;hairtime-ses-107d-plus-cura
 
 ## 2月
 2｜頭皮｜頭皮 乾燥 ニット帽 蒸れ｜帽子やマフラーで蒸れたあと乾燥する冬の頭皮 → 帰ってからのケア → 頭皮用ミスト｜careness-scalp-mist-rakuten;uka-scalp-brush-kenzan;s-heart-s-scalp-brush
@@ -49,20 +49,21 @@
 8｜ダメージ｜夏 髪 紫外線 ダメージ｜海やプールのあと・紫外線で毛先がきしむ → 帰ってからのケア → 洗い流さないトリートメント｜rekera-emulsion-amazon;olaplex-no6;loa-uv-care-spray;wella-ultime-repair-mist
 
 ## 9月
-9｜頭皮｜秋 抜け毛 多い｜秋に抜け毛が増えたように感じる理由 → 頭皮のケアと受診の目安 → 頭皮用ミスト（髪が生える・抜け毛が止まるわけではない点を必ず）｜careness-scalp-mist-rakuten;adenovital-advanced;sublimic-adenovital
+9｜頭皮｜秋 抜け毛 多い｜秋に抜け毛が増えたように感じる理由 → 頭皮のケアと受診の目安 → 頭皮用ミスト（髪が生える・抜け毛が止まるわけではない点を必ず）｜careness-scalp-mist-rakuten;adenovital-advanced;sublimic-adenovital;hairtime-ses-107d-plus-cura
 
 ## 10月
 10｜ダメージ｜秋 髪 パサつき 夏のダメージ｜夏のダメージが秋に出てくる毛先のパサつき → カットの目安と家のケア → 洗い流さないトリートメント｜rekera-emulsion-amazon;kerastase-huile-chronologiste;olaplex-no6;loa-care-oil
 
 ## 11月
 11｜ドライヤー｜寒い 髪 乾かさない 冬｜寒くなると乾かすのがおっくう → 早く乾かす順番 → 軽いドライヤー（11/13 の自然乾燥とは別に、寒い夜の乾かし方に絞る）｜magnet-dryer-zero-plus-rakuten;refa-beautech-dryer-se;chemistry-dryer
-11｜ダメージ｜冬 アイロン ブラシ 毛先 傷む｜乾燥の季節に毎朝アイロンとブラシで毛先が傷みやすい → 温度と通し方・とかし方 → ブラシとアイロンの選び方（11/12 のアイロンの温度とは別に、冬のブラッシングに絞る）｜chemistry-straight-iron;refa-ail-brush;lovechrome-k24gp-tsuki-gold
+11｜ダメージ｜冬 アイロン ブラシ 毛先 傷む｜乾燥の季節に毎朝アイロンとブラシで毛先が傷みやすい → 温度と通し方・とかし方 → ブラシとアイロンの選び方（11/12 のアイロンの温度とは別に、冬のブラッシングに絞る）｜chemistry-straight-iron;refa-ail-brush;wella-ultime-repair-mist;lovechrome-k24gp-tsuki-gold
 
 ## どの月でも（0 の行。季節を問わない。pick_theme.py は「選び方・比較」と同じ扱いで出す）
 0｜スタイリング｜洗顔 前髪 濡れる ヘアバンド｜洗顔やメイクで前髪が濡れて朝のセットがやり直しになる → 前髪を上げる位置と濡れたときの直し方 → ヘアバンド｜imabari-towel-hairband;pokemon-hairband
 0｜スタイリング｜パーマ 取れた ワックス つけ方｜パーマが取れたように見える日の乾かし方とつけ方 → パーマ用ワックス｜retouch-wax-wave
 0｜ショート｜ショート ハードゼリー 使い方｜ショートの毛先の束感とキープ → つける量と順番 → ハードゼリー｜loretta-hard-jelly
 0｜トリートメント｜泡 トリートメント ミスト 違い｜オイルやクリームが重く感じる細い髪 → 泡・ミストタイプの使い分け｜lucicare-treatment-foam;wella-ultime-repair-mist
-0｜ダメージ｜ヘアブラシ 選び方 美容師｜からまり・とかし方・持ち歩きで選ぶブラシとコーム｜refa-ail-brush;refa-ion-care-brush-premium;refa-heart-brush;lovechrome-pg-tsuki-premium
-0｜頭皮｜頭皮ブラシ 使い方 シャンプー｜シャンプーのときに頭皮を洗いにくい → 指と頭皮用ブラシの使い分け・強くこすらない｜uka-scalp-brush-kenzan;s-heart-s-scalp-brush
+0｜ダメージ｜ヘアブラシ 選び方 美容師｜からまり・とかし方・持ち歩きで選ぶブラシとコーム｜refa-ail-brush;refa-heart-brush;lovechrome-pg-tsuki-premium;lovechrome-k24gp-tsuki-gold
+0｜頭皮｜頭皮ブラシ 使い方 シャンプー｜シャンプーのときに頭皮を洗いにくい → 指と頭皮用ブラシの使い分け・強くこすらない｜uka-scalp-brush-kenzan;s-heart-s-scalp-brush;refa-ion-care-brush-premium
+0｜ボリューム｜髪 細い ボリューム シャンプー 選び方｜髪が細くなって根元がぺたんとする → 洗い方と乾かし方 → ボリュームがほしい髪向けのシャンプー｜sublimic-adenovital;scalp-d-medicated-shampoo
 0｜トリートメント｜ヘアオイル 香り おすすめ 美容師｜香りで選びたい人に、仕上がりと髪質から選ぶポイント｜track-oil-earl-grey;sinn-purete-multi-benefit-oil;1dk-hair-oil;loa-oil
