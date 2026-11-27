@@ -455,6 +455,18 @@ def check(date):
             ng.append("商品が入っていない（1記事1商品以上。合う登録商品がないときは meta.json に no_product_reason を書く）")
     if len(named) > MAX_PRODUCTS:
         ng.append(f"商品が {len(named)} 個（{MAX_PRODUCTS} 商品まで。基本は1商品）")
+    # 商品のローテーション（rules/article_types.md「6.」）。同じ商品（group）は直近3本で使わない
+    by_id = {item["id"]: item for item in products}
+    group = {pid: by_id[pid].get("group", pid) for pid in by_id}
+    past = load_history(date)
+    past.sort(key=lambda r: r["date"])
+    for pid in named:
+        if any("記事には使わない" in f for f in by_id[pid].get("facts", [])):
+            ng.append(f"商品「{pid}」は種類が未確認のため記事に使わない（data/affiliate_links.json の to_confirm）")
+        for r in past[-3:]:
+            if group[pid] in {group.get(x.strip()) for x in (r.get("affiliate_ids") or "").split(";")}:
+                ng.append(f"商品「{pid}」は {r['date']} の記事で使ったばかり（直近3本で同じ商品を使わない）")
+                break
     if set(named) != set(meta.get("affiliate_ids", [])):
         ng.append(f"meta.json の affiliate_ids が本文の商品名と一致しない（本文: {sorted(named)}）")
 

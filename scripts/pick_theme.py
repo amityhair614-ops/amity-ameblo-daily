@@ -21,6 +21,7 @@ GENERIC_WORDS = {"髪", "毛先"}  # 中心の語として扱わない
 NEAR_LIMIT = 0.35  # 過去記事と言葉の重なりがこれ以上なら「近い」
 BUY_TYPES = {"選び方・比較", "商品の使い方", "季節・行事"}  # 季節・行事は季節のおすすめアイテム記事
 PROBLEM_LIMIT = 3  # 直近7本の「悩み解決」の上限
+PRODUCT_GAP = 3    # 同じ商品（group）は直近3本で使ったら使わない（rules/article_types.md「6.」）
 
 
 def bigrams(s):
@@ -51,12 +52,13 @@ def load_calendar(today):
     path = ROOT / "data/season_calendar.md"
     if not path.exists():
         return []
-    months = {today.month} | ({today.month % 12 + 1} if today.day >= 15 else set())
+    months = {0, today.month} | ({today.month % 12 + 1} if today.day >= 15 else set())
     rows = []
     for line in path.read_text(encoding="utf-8").splitlines():
         parts = [p.strip() for p in line.split("｜")]
         if len(parts) == 5 and parts[0].isdigit() and int(parts[0]) in months:
-            rows.append({"category": parts[1], "main_keyword": parts[2], "worry": parts[3], "type": "季節・行事",
+            rows.append({"category": parts[1], "main_keyword": parts[2], "worry": parts[3],
+                         "type": "選び方・比較" if parts[0] == "0" else "季節・行事",
                          "season_products": [x for x in parts[4].split(";") if x],
                          "first": int(parts[0]) == (today.month % 12 + 1 if today.day >= 15 else today.month),
                          "month": int(parts[0])})
@@ -88,6 +90,34 @@ def category_scores(history, performance):
                 return 0.0
         score[cat] += num("revenue_yen") * 10 + num("clicks")
     return score
+
+
+def product_usage(history, links):
+    """商品（group）ごとに、何本前の記事で使ったか（0 = 前回）。使っていなければ None"""
+    group = {l["id"]: l.get("group", l["id"]) for l in links}
+    ago = {}
+    for n, r in enumerate(reversed(history)):
+        for pid in (r.get("affiliate_ids") or "").split(";"):
+            g = group.get(pid.strip())
+            if g and g not in ago:
+                ago[g] = n
+    return group, ago
+
+
+def usable(link):
+    return link.get("category") and not any("記事には使わない" in f for f in link.get("facts", []))
+
+
+def rank_products(ids, links, group, ago):
+    """候補を、しばらく使っていない順に。直近 PRODUCT_GAP 本で使ったものは外す"""
+    by_id = {l["id"]: l for l in links}
+    ok = [i for i in ids if i in by_id and usable(by_id[i]) and ago.get(group[i], 99) >= PRODUCT_GAP]
+    seen, out = set(), []
+    for i in sorted(ok, key=lambda i: (-(ago.get(group[i], 99)), ids.index(i))):
+        if group[i] not in seen:
+            seen.add(group[i])
+            out.append(i)
+    return out
 
 
 def recent_types():
@@ -125,6 +155,7 @@ def main():
     last_category = history[-1]["category"] if history else ""
     perf = category_scores(history, load_csv("performance.csv"))
     links = json.loads((ROOT / "data/affiliate_links.json").read_text(encoding="utf-8"))["links"]
+    group, ago = product_usage(history, links)
 
     types, last_post = recent_types()
     last_meta = json.loads((last_post / "meta.json").read_text(encoding="utf-8")) if last_post else {}
@@ -139,16 +170,17 @@ def main():
         core = "" if core == t["category"] or core in GENERIC_WORDS else core
         near = max(((overlap(text, r["title"] + r["theme"] + r["main_keyword"], core), r) for r in history),
                    key=lambda x: x[0], default=(0.0, None))
-        products = t.get("season_products") or [l["id"] for l in links if t["category"] in l.get("category", [])]
+        products = rank_products(t.get("season_products") or
+                                 [l["id"] for l in links if t["category"] in l.get("category", [])], links, group, ago)
         t.update(index=i, near=near[0], near_title=near[1]["title"] if near[1] else "",
                  blocked=recent_count[t["category"]] >= SAME_CATEGORY_LIMIT,
                  same_as_last=t["category"] == last_category, perf=perf[t["category"]],
                  recent=recent_count[t["category"]], products=products,
                  tpen=type_penalty(t["type"], types, last_type),
-                 season=0 if t.get("first") else 1 if "season_products" in t else 2)
+                 season=0 if t.get("first") else 1 if t.get("month") else 2)
         rows.append(t)
 
-    rows.sort(key=lambda t: (t["blocked"], t["tpen"] >= 3, t["near"] >= NEAR_LIMIT and t["season"] == 2, t["tpen"], t["season"], t["same_as_last"], -t["perf"],
+    rows.sort(key=lambda t: (t["blocked"], not t["products"], t["tpen"] >= 3, t["near"] >= NEAR_LIMIT and t["season"] == 2, t["tpen"], t["season"], t["same_as_last"], -t["perf"],
                              not t["products"], t["recent"], t["index"]))
     print(f"直近{RECENT}本のカテゴリ: " + "、".join(f"{c}{n}" for c, n in recent_count.most_common()))
     print(f"前回のカテゴリ: {last_category or 'なし'}　未使用テーマ: {len(rows)} 個")
@@ -169,11 +201,18 @@ def main():
             notes.append(f"過去記事に近い（{t['near']:.2f}「{t['near_title']}」）→ 対象か切り口を変える")
         if t["same_as_last"]:
             notes.append("前回と同じカテゴリ")
+        if t.get("season_products") and not t["products"]:
+            notes.append("候補の商品が直近3本で使用済み（今回は不可）")
         if t["season"] < 2:
             notes.append(f"{t['month']}月の季節のおすすめアイテム記事（data/season_calendar.md）")
-        notes.append(("すすめる商品: " if t["season"] < 2 else "登録商品: ") + ("、".join(t["products"]) if t["products"] else "なし"))
+        notes.append("今回すすめる（しばらく使っていない順）: " + ("、".join(t["products"]) if t["products"] else "なし"))
         print(f"{n}. 【{t['type']}】{t['category']}｜{t['main_keyword']}｜{t['worry']}")
         print("   " + "／".join(notes))
+    fresh = [l for l in links if usable(l) and l.get("group", l["id"]) not in ago]
+    seen = set()
+    fresh = [l for l in fresh if not (l.get("group", l["id"]) in seen or seen.add(l.get("group", l["id"])))]
+    print(f"\nまだ一度も紹介していない商品: {len(fresh)} 個（" + "、".join(l["display_name"] for l in fresh[:12])
+          + ("…" if len(fresh) > 12 else "") + "）")
     if len(rows) < 10:
         print("\nテーマの追加が必要（未使用が10個未満）")
 
