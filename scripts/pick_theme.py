@@ -3,6 +3,7 @@
 
 使い方: python3 scripts/pick_theme.py [件数]
 1位から順に検討し、過去記事と同じ悩み・同じ結論にならないものを選ぶ（最終判断は CLAUDE.md の「テーマの選び方」）。
+テーマの4つ目の欄は記事の型（rules/article_types.md）。書いていないものは「悩み解決」。
 """
 import csv
 import json
@@ -16,6 +17,8 @@ RECENT = 7
 SAME_CATEGORY_LIMIT = 3
 GENERIC_WORDS = {"髪", "毛先"}  # 中心の語として扱わない
 NEAR_LIMIT = 0.35  # 過去記事と言葉の重なりがこれ以上なら「近い」
+BUY_TYPES = {"選び方・比較", "商品の使い方"}
+PROBLEM_LIMIT = 3  # 直近7本の「悩み解決」の上限
 
 
 def bigrams(s):
@@ -34,8 +37,9 @@ def load_pool():
     pool = []
     for line in (ROOT / "data/theme_pool.md").read_text(encoding="utf-8").splitlines():
         parts = [p.strip() for p in line.split("｜")]
-        if len(parts) == 3 and all(parts) and not line.startswith("#"):
-            pool.append({"category": parts[0], "main_keyword": parts[1], "worry": parts[2]})
+        if len(parts) in (3, 4) and all(parts) and not line.startswith("#"):
+            pool.append({"category": parts[0], "main_keyword": parts[1], "worry": parts[2],
+                         "type": parts[3] if len(parts) == 4 else "悩み解決"})
     return pool
 
 
@@ -66,6 +70,29 @@ def category_scores(history, performance):
     return score
 
 
+def recent_types():
+    """posts/*/meta.json の article_type（新しい順に7本。書いていない記事は数えない）"""
+    types = []
+    for d in sorted((ROOT / "posts").iterdir(), reverse=True)[:RECENT]:
+        f = d / "meta.json"
+        if f.exists():
+            t = json.loads(f.read_text(encoding="utf-8")).get("article_type")
+            if t:
+                types.append(t)
+    return types, (sorted((ROOT / "posts").iterdir())[-1] if (ROOT / "posts").exists() else None)
+
+
+def type_penalty(t, types, last_type):
+    """0 がいちばん書くとよい型。前回と同じ型は選ばない"""
+    if t == last_type:
+        return 3
+    if t == "悩み解決" and types.count("悩み解決") >= PROBLEM_LIMIT:
+        return 3
+    if t in BUY_TYPES and sum(x in BUY_TYPES for x in types) < 2:
+        return 0
+    return 1
+
+
 def main():
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else 10
     pool, history = load_pool(), load_csv("theme_history.csv")
@@ -76,6 +103,10 @@ def main():
     last_category = history[-1]["category"] if history else ""
     perf = category_scores(history, load_csv("performance.csv"))
     links = json.loads((ROOT / "data/affiliate_links.json").read_text(encoding="utf-8"))["links"]
+
+    types, last_post = recent_types()
+    last_meta = json.loads((last_post / "meta.json").read_text(encoding="utf-8")) if last_post else {}
+    last_type = last_meta.get("article_type", "悩み解決")
 
     rows = []
     for i, t in enumerate(pool):
@@ -90,18 +121,25 @@ def main():
         t.update(index=i, near=near[0], near_title=near[1]["title"] if near[1] else "",
                  blocked=recent_count[t["category"]] >= SAME_CATEGORY_LIMIT,
                  same_as_last=t["category"] == last_category, perf=perf[t["category"]],
-                 recent=recent_count[t["category"]], products=products)
+                 recent=recent_count[t["category"]], products=products,
+                 tpen=type_penalty(t["type"], types, last_type))
         rows.append(t)
 
-    rows.sort(key=lambda t: (t["blocked"], t["near"] >= NEAR_LIMIT, t["same_as_last"], -t["perf"],
+    rows.sort(key=lambda t: (t["blocked"], t["tpen"] >= 3, t["near"] >= NEAR_LIMIT, t["tpen"], t["same_as_last"], -t["perf"],
                              not t["products"], t["recent"], t["index"]))
     print(f"直近{RECENT}本のカテゴリ: " + "、".join(f"{c}{n}" for c, n in recent_count.most_common()))
     print(f"前回のカテゴリ: {last_category or 'なし'}　未使用テーマ: {len(rows)} 個")
+    print(f"直近の記事の型: {'、'.join(types) or 'まだなし（2026-11-28 から記録）'}　前回の型: {last_type}"
+          f"（前回: {last_meta.get('main_fix', '解決策の記録なし')}）")
+    print("書くとよい型: 選び方・比較 か 商品の使い方（直近7本で2本未満）" if sum(x in BUY_TYPES for x in types) < 2
+          else "書くとよい型: 前回と違う型（rules/article_types.md）")
     if perf:
         print("反応の良いカテゴリ: " + "、".join(f"{c}({v:g})" for c, v in perf.most_common(3)))
     print()
     for n, t in enumerate(rows[:limit], 1):
         notes = []
+        if t["tpen"] >= 3:
+            notes.append(f"型「{t['type']}」は今回は不可（前回と同じか、悩み解決が多い）")
         if t["blocked"]:
             notes.append(f"直近{RECENT}本で{t['category']}が{t['recent']}本のため不可")
         if t["near"] >= NEAR_LIMIT:
@@ -109,7 +147,7 @@ def main():
         if t["same_as_last"]:
             notes.append("前回と同じカテゴリ")
         notes.append("登録商品: " + ("、".join(t["products"]) if t["products"] else "なし"))
-        print(f"{n}. {t['category']}｜{t['main_keyword']}｜{t['worry']}")
+        print(f"{n}. 【{t['type']}】{t['category']}｜{t['main_keyword']}｜{t['worry']}")
         print("   " + "／".join(notes))
     if len(rows) < 10:
         print("\nテーマの追加が必要（未使用が10個未満）")

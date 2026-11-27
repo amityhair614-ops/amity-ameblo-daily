@@ -13,11 +13,11 @@ Amity（美容室）のアメブロ用収益記事を、毎日1本だけ新し�
 
 ## 毎日の手順
 1. 日付は日本時間: `DATE=$(TZ=Asia/Tokyo date +%F)`。posts/$DATE/ が既にあれば何も作らずに終了し「既に存在するため作成しなかった」と報告する
-2. 次を読み直す: rules/writing_rules.md、rules/story_rules.md、rules/html_style.md、rules/style_analysis.md、rules/profile.json、templates/components.html、data/affiliate_links.json、data/theme_pool.md、data/theme_history.csv、data/performance.csv、samples/ の見本
-3. テーマを1つ選ぶ（下の「テーマの選び方」）。`python3 scripts/pick_theme.py` の上位から検討する
-4. 記事を書く（rules/story_rules.md のストーリーの流れと rules/writing_rules.md の構成・文体で。drafts/story-sample/ の見本を参考にする。直近の記事と同じ構成・見出しにしない）。HTMLは templates/components.html の部品だけで組み立てる
+2. 次を読み直す: rules/article_types.md（記事の型・クオリティ・収益の基準。2026-11-26 追加。いちばん優先）、rules/writing_rules.md、rules/story_rules.md、rules/html_style.md、rules/style_analysis.md、rules/profile.json、templates/components.html、data/affiliate_links.json、data/theme_pool.md、data/theme_history.csv、data/performance.csv、samples/ の見本
+3. 記事の型とテーマを1つ選ぶ（下の「テーマの選び方」と rules/article_types.md）。`python3 scripts/pick_theme.py` の上位から検討する。直近3本の article.html の見出しと導入を読み、同じ形にしない
+4. 記事を書く（組み立ては rules/article_types.md の型ごと。悩み解決なら rules/story_rules.md。文体は rules/writing_rules.md。直近の記事と同じ構成・見出し・導入・解決策にしない）。書いたら rules/article_types.md「4. クオリティの基準」で読み直す。HTMLは templates/components.html の部品だけで組み立てる
 5. posts/$DATE/article.html（アメブロに貼る本文HTML）と posts/$DATE/meta.json を作る
-   - meta.json: `{"date","title","theme","main_keyword","category","search_intent","affiliate_ids":[],"sub_keywords":[]}`
+   - meta.json: `{"date","title","theme","main_keyword","category","article_type","main_fix","search_intent","affiliate_ids":[],"sub_keywords":[]}`（article_type・main_fix は rules/article_types.md の言葉から）
    - 商品は登録商品から1つ以上（基本1つ、多くて2つ）。合う商品がないときだけ affiliate_ids を空にし、`"no_product_reason"` に理由と追加が必要な商品の種類を書く
 6. `python3 scripts/check_post.py $DATE` が OK になるまで直す。NG のまま保存しない
 7. iPhoneの幅（390px）で表示を確認する: `node scripts/render_check.mjs $DATE` で画像を作り、Read で開いて崩れ・はみ出しがないかを目で見る
@@ -25,13 +25,14 @@ Amity（美容室）のアメブロ用収益記事を、毎日1本だけ新し�
 9. `python3 scripts/build_copy_page.py` で copy/index.html を作り直す
 10. コミットして main に push する（force push・rebase・amend はしない。拒否されたら `git pull --no-rebase origin main` してから再 push。ネットワークエラーは 2・4・8・16秒待って最大4回）
 11. コピー用ページを更新する: data/copy_page.json の url を Artifact の read で読み、copy/index.html をその url に publish する（新しい url を作らない）
-12. origin/main に posts/$DATE/article.html と meta.json があることを確認できたときだけ「成功」と報告する（タイトル・テーマ・使った商品・コピー用ページのURL。商品が無かったときは「追加が必要な商品」も）
+12. origin/main に posts/$DATE/article.html と meta.json があることを確認できたときだけ「成功」と報告する（タイトル・記事の型・テーマ・使った商品と商品名を置いた回数・コピー用ページのURL。商品が無かったときは「追加が必要な商品」も。url が空の商品を使ったときは「Ameba Pick のリンク確認が必要」も）
 
 ## 失敗したとき
 - 途中で止まったら logs/failures.md に「日付・止まった手順・理由」を追記して push し、「失敗」と報告する
 - main に push できなかったときだけ daily/$DATE ブランチに push する
 
 ## テーマの選び方
+- まず型を決める（前の日と同じ型にしない。直近7本で「選び方・比較」「商品の使い方」を2〜3本。rules/article_types.md）
 - data/theme_pool.md から、theme_history.csv で未使用のキーワードを選ぶ（status が published の行はアメブロに公開済みの記事。created と同じく使用済みとして扱う）
 - `scripts/pick_theme.py` が「過去記事に近い」と出したテーマは、使うなら対象（年代・髪質・場面）か切り口を変え、meta.json の theme にその違いを書く
 - 直近7本と同じカテゴリ（ショート・ボブ・白髪・くせ毛・ダメージ・シャンプー・トリートメント・ドライヤー・頭皮 等）が3本以上なら、別のカテゴリにする

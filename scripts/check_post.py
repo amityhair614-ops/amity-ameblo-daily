@@ -30,12 +30,19 @@ AD_LABEL = re.compile(r"((?<![A-Za-z])PR(?![A-Za-z])|広告|アフィリエイ�
 CTA_WORDS = ["で見る", "商品ページ", "詳細を見る", "詳しく見る", "購入はこちら", "こちらから購入", "購入する", "チェックする▶", "▶"]
 PRICE = re.compile(r"[0-9０-９,，]+\s*円")
 MAX_CHARS = 7000   # 文字数の下限は決めない（2026-11-03。字数より読みやすさと内容を優先）
-MAX_SAME_PRODUCT = 1        # 同じ商品名は記事内で1回だけ
+MAX_SAME_PRODUCT = 3        # 同じ商品名は記事内で3回まで（2026-11-26 改訂。rules/article_types.md「5.」）
 MIN_PRODUCTS, MAX_PRODUCTS = 1, 2  # 1記事1商品以上、多くて2商品（rules/writing_rules.md「商品の紹介」）
 # 年代は書かない（rules/writing_rules.md「年代を書かない」）
 AGE = re.compile(r"[0-9０-９]+\s*代|年齢を重ね|年齢とともに|加齢|アラサー|アラフォー|アラフィフ")
 TITLE_SIMILARITY_LIMIT = 0.5
 REQUIRED_TEXT = ["よくある質問", "まとめ"]
+# 記事の型と主な解決策（rules/article_types.md）
+ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "美容師のNG集", "季節・行事", "美容室の使い方"]
+BUY_TYPES = {"選び方・比較", "商品の使い方"}
+MAIN_FIXES = ["乾かし方", "カット", "アイテム選び", "アイテムの使い方", "洗い方", "スタイリング", "毎日の習慣",
+              "美容室での相談", "季節の対策"]
+MAX_PROBLEM_TYPE_IN_7 = 3
+H3_FIXED = ("よくある質問", "まとめ")
 # 話し言葉のリズム（rules/writing_rules.md「文体の基準」）
 DESU_MASU = re.compile(r"(です|ます|ません|ました|でしょう)。$")
 MAX_DESU_RATIO = 0.7
@@ -298,6 +305,64 @@ def load_history(date):
                 if not (row.get("date") == date and row.get("status") == "created")]
 
 
+def recent_posts(date, n):
+    """date より前の記事（posts/*/meta.json と h3）を新しい順に n 本"""
+    rows = []
+    for d in sorted((ROOT / "posts").iterdir(), reverse=True):
+        if d.name >= date or not (d / "meta.json").exists():
+            continue
+        meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        html = (d / "article.html").read_text(encoding="utf-8") if (d / "article.html").exists() else ""
+        rows.append((d.name, meta, h3_texts(html)))
+        if len(rows) >= n:
+            break
+    return rows
+
+
+def h3_texts(html):
+    heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<h3[^>]*>(.*?)</h3>", html, re.S)]
+    return [h for h in heads if not h.startswith(H3_FIXED)]
+
+
+def h3_shape(heads):
+    """見出しの数と、問い（？で終わる）か答えかの並び。例: 問答問答答"""
+    return "".join("問" if h.endswith(("？", "?")) else "答" for h in heads)
+
+
+def variety(date, meta, html):
+    """型・解決策・見出し・タイトルの形が直近の記事と同じにならないか（rules/article_types.md）"""
+    ng, warn = [], []
+    recent = recent_posts(date, 7)
+    a_type, fix = meta.get("article_type"), meta.get("main_fix")
+    if a_type not in ARTICLE_TYPES:
+        ng.append(f"meta.json の article_type が「{a_type}」（{'・'.join(ARTICLE_TYPES)} のどれか）")
+    if fix not in MAIN_FIXES:
+        ng.append(f"meta.json の main_fix が「{fix}」（{'・'.join(MAIN_FIXES)} のどれか）")
+    if a_type and recent and recent[0][1].get("article_type") == a_type:
+        ng.append(f"article_type「{a_type}」が前の記事（{recent[0][0]}）と同じ（前の日と同じ型にしない）")
+    # article_type を書くようになった 2026-11-28 以降の記事だけ数える
+    types = [m["article_type"] for _, m, _ in recent[:6] if m.get("article_type")] + [a_type]
+    if types.count("悩み解決") > MAX_PROBLEM_TYPE_IN_7:
+        ng.append(f"直近7本で「悩み解決」が {types.count('悩み解決')} 本（{MAX_PROBLEM_TYPE_IN_7} 本まで）")
+    if len(types) >= 7 and not BUY_TYPES & set(types):
+        ng.append("直近7本に「選び方・比較」「商品の使い方」が1本もない（2〜3本にする）")
+    fixes = [m.get("main_fix") for _, m, _ in recent[:2]]
+    if fix and fix in fixes:
+        warn.append(f"main_fix「{fix}」が直近2本と同じ（主な解決策を変える）")
+    heads = h3_texts(html)
+    shape = h3_shape(heads)
+    for d, _, past in recent[:3]:
+        if shape == h3_shape(past):
+            ng.append(f"見出しの数と形（問い／答えの並び {shape}）が {d} の記事と同じ。組み立てを変える")
+    ends = [h[-1] for h in heads if h]
+    if ends and ends.count("？") > len(ends) * 0.6:
+        warn.append(f"見出し {len(ends)} 個のうち {ends.count('？')} 個が「？」（答えが分かる見出しを混ぜる）")
+    title = meta.get("title", "")
+    if "なぜ？" in title and sum("なぜ？" in m.get("title", "") for _, m, _ in recent[:3]) >= 2:
+        ng.append("タイトルの「なぜ？」が直近3本で2本以上ある（タイトルの形を変える）")
+    return ng, warn
+
+
 def check(date):
     ng, warn = [], []
     post = ROOT / "posts" / date
@@ -404,6 +469,9 @@ def check(date):
             ng.append(f"タイトルが {row['date']}「{row['title']}」と似すぎ（{s:.2f}）")
         elif s >= 0.35:
             warn.append(f"タイトルが {row['date']}「{row['title']}」とやや近い（{s:.2f}）")
+    v_ng, v_warn = variety(date, meta, html)
+    ng += v_ng
+    warn += v_warn
     title_len = len(meta.get("title", ""))
     if not 20 <= title_len <= 45:
         warn.append(f"タイトル {title_len} 字（20〜45字が目安）")
