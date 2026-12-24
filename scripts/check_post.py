@@ -405,6 +405,16 @@ def new_format(date, meta, html, products):
     if meta.get("article_type") in {"選び方・比較", "商品の使い方"} and places and min(places) > len(body) * PRODUCT_BY:
         warn.append(f"最初の商品名が本文の {min(places) / len(body):.0%} の位置（{PRODUCT_BY:.0%} までに出す）")
 
+    used = {p["id"]: p.get("used_by_owner") for p in products}
+    said = re.findall(r"私も(?:普段から)?使って", body)
+    if len(said) > 1:
+        ng.append(f"「私も使って〜」が {len(said)} 回（1記事1回まで）")
+    if said and not all(used.get(i) for i in meta.get("affiliate_ids", [])):
+        ng.append("本人が使っていると確認していない商品がある記事に「私も使って〜」と書いている")
+    for p in products:
+        if p["id"] in meta.get("affiliate_ids", []) and int(date[5:7]) in p.get("off_months", []):
+            ng.append(f"商品「{p['id']}」は {int(date[5:7])} 月は時期が合わない（off_months）")
+
     published = load_published()
     titles = {r["entry_id"]: r["title"] for r in published}
     related = OWN_ENTRY.findall(html)

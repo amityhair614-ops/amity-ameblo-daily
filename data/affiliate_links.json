@@ -1,5 +1,5 @@
 {
-  "_説明": "参考記事などで商品名とリンク先を確認できたものだけ登録する。記事には display_name だけを書き、url は HTML に入れない（本人が投稿時に Ameba Pick でリンクを設定する）。価格は書かない。url は参考記事にあった Ameba Pick のリンク（aid）の記録。name は Ameba Pick に表示された商品名そのまま、display_name は記事中で使う短い名前（name から販促文を除いたもの）。facts は参考記事に書かれていた内容だけ。（2026-10-30 追記）url が空の商品は Ameba Pick のリンクが未確認のもの。記事には display_name だけを書くので記事作成には使ってよい。to_confirm に本人の確認待ちの項目を書く。",
+  "_説明": "参考記事などで商品名とリンク先を確認できたものだけ登録する。記事には display_name だけを書き、url は HTML に入れない（本人が投稿時に Ameba Pick でリンクを設定する）。価格は書かない。url は参考記事にあった Ameba Pick のリンク（aid）の記録。name は Ameba Pick に表示された商品名そのまま、display_name は記事中で使う短い名前（name から販促文を除いたもの）。facts は参考記事に書かれていた内容だけ。（2026-10-30 追記）url が空の商品は Ameba Pick のリンクが未確認のもの。記事には display_name だけを書くので記事作成には使ってよい。to_confirm に本人の確認待ちの項目を書く。（2026-12-25 追記）used_by_owner は本人が「使っている」と答えた商品（2026-12-25 に当時の登録商品すべて）。owner_note は本人の感想の言葉。空のときは感想を書かない。off_months は時期が合わないのですすめない月。",
   "links": [
     {
       "id": "rekera-emulsion-amazon",
@@ -26,7 +26,9 @@
       "not_claims": [
         "使っても髪が早く伸びるわけではない"
       ],
-      "source": "https://ameblo.jp/amityhair/entry-12981324517.html"
+      "source": "https://ameblo.jp/amityhair/entry-12981324517.html",
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "careness-scalp-mist-rakuten",
@@ -50,7 +52,9 @@
         "使っても髪が生える・抜け毛が止まるわけではない"
       ],
       "source": "https://ameblo.jp/amityhair/entry-12981700553.html",
-      "group": "careness-scalp-mist"
+      "group": "careness-scalp-mist",
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "careness-scalp-mist-amazon",
@@ -73,7 +77,9 @@
         "使っても髪が生える・抜け毛が止まるわけではない"
       ],
       "source": "https://ameblo.jp/amityhair/entry-12981353452.html",
-      "group": "careness-scalp-mist"
+      "group": "careness-scalp-mist",
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "careness-terracare-shampoo-treatment-1000",
@@ -95,7 +101,9 @@
       "not_claims": [
         "同じシリーズで揃えても育毛効果が高くなるとは限らない"
       ],
-      "source": "https://ameblo.jp/amityhair/entry-12981353452.html"
+      "source": "https://ameblo.jp/amityhair/entry-12981353452.html",
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "notto-shampoo-rakuten",
@@ -117,7 +125,9 @@
         "シャンプーだけで十分かは髪質やダメージによって違う",
         "白髪や薄毛が改善するわけではない"
       ],
-      "source": "https://ameblo.jp/amityhair/entry-12981354890.html"
+      "source": "https://ameblo.jp/amityhair/entry-12981354890.html",
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "diane-dry-shampoo-rakuten",
@@ -136,7 +146,9 @@
         "シャンプーできない日・面倒な日のベタつき"
       ],
       "not_claims": [],
-      "source": "https://ameblo.jp/amityhair/entry-12877515996.html"
+      "source": "https://ameblo.jp/amityhair/entry-12877515996.html",
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "magnet-dryer-zero-amazon-white",
@@ -164,7 +176,9 @@
         "風量が強いからといって必ずツヤツヤになるわけではない"
       ],
       "source": "https://ameblo.jp/amityhair/entry-12981835162.html",
-      "group": "magnet-dryer"
+      "group": "magnet-dryer",
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "magnet-dryer-zero-plus-rakuten",
@@ -188,7 +202,9 @@
         "風量が強いからといって必ずツヤツヤになるわけではない"
       ],
       "source": "https://ameblo.jp/amityhair/entry-12981835162.html",
-      "group": "magnet-dryer"
+      "group": "magnet-dryer",
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "magnet-dryer-zero-plus-amazon-black",
@@ -210,7 +226,9 @@
         "風量が強いからといって必ずツヤツヤになるわけではない"
       ],
       "source": "https://ameblo.jp/amityhair/entry-12981835162.html",
-      "group": "magnet-dryer"
+      "group": "magnet-dryer",
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "napla-n-polish-oil",
@@ -244,7 +262,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する容量（30ml・150ml など）と種類（通常／SC／CJ など）"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "loa-the-balm",
@@ -278,7 +298,9 @@
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する容量（40g・50g）と香り",
         "発売元の会社名"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "loa-oil",
@@ -313,7 +335,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する香り"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "loa-care-oil",
@@ -346,7 +370,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する容量（30ml・100ml）と香り"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "loa-emulsion",
@@ -378,7 +404,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "お風呂の中で使うときの手順（流すか）"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "loa-uv-care-spray",
@@ -411,6 +439,15 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する香り"
+      ],
+      "used_by_owner": true,
+      "owner_note": "",
+      "off_months": [
+        10,
+        11,
+        12,
+        1,
+        2
       ]
     },
     {
@@ -441,7 +478,9 @@
         "正式な商品名・型番",
         "重さ・温度や風量の段階",
         "P-UP ドライヤー（約310g・折りたたみ）か。公式の仕様ページが見つからなかった（https://www.beauty-park.jp/specials/chemistry-pro-dryer-morning-hair/）"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "chemistry-straight-iron",
@@ -473,7 +512,9 @@
         "正式な商品名・型番",
         "温度の段階",
         "P-UP XTERA シリーズのアイロンか。公式の仕様ページが見つからなかった"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "refa-beautech-dryer-se",
@@ -504,7 +545,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "風量（毛量が多い人に向くか）"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "1dk-hair-oil",
@@ -535,7 +578,9 @@
         "商品の特徴・使い方・容量（メーカーの説明で確認してから facts に足す）",
         "正式な商品名・種類と香り",
         "1DK はサロン専売ブランド。リペアシリーズのヘアオイル（100mL）か、スタイリングシリーズのオイルか（https://www.fashionsnap.com/article/2025-02-22/1dk-repair-series/）"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "lucicare-treatment-foam",
@@ -566,7 +611,9 @@
         "正式な商品名",
         "洗い流すタイプか、洗い流さないタイプか",
         "公式の使い方が見つからなかった（サロン向けの販売店で 280g のトリートメントフォームF の記載のみ）"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "refa-ail-brush",
@@ -597,7 +644,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "濡れた髪に使ってよいか（取扱説明書で確認）"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "kerastase-huile-chronologiste",
@@ -628,7 +677,9 @@
       "source": "https://www.cosme.net/products/10270341/ ／ https://item.rakuten.co.jp/kerastase-varie/ch-huilc_120/",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "uka-scalp-brush-kenzan",
@@ -661,7 +712,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介するかたさ"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "scalp-d-medicated-shampoo",
@@ -692,7 +745,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する種類（オイリー・ドライ など）"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "track-oil-earl-grey",
@@ -723,7 +778,9 @@
         "商品の特徴・使い方・容量（メーカーの説明で確認してから facts に足す）",
         "No.（1・2・3 など）の種類",
         "アールグレイの香りが見つからなかった（No.1〜3・Rose・Magnolia などはある）。正しい香りの名前"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "loretta-hard-jelly",
@@ -754,7 +811,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "濡れた髪・乾いた髪のどちらにつけるか"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "lpurupuru-color-treatment",
@@ -787,7 +846,9 @@
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する種類（オリジナル・エッセンス）と色",
         "乾いた髪に使うか濡れた髪か・置く時間"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "wella-ultime-repair-mist",
@@ -818,7 +879,9 @@
       "source": "https://wowma.jp/item/736247786 ／ https://www.beautygarage.jp/news-topics/detail/1142263",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "retouch-wax-wave",
@@ -849,7 +912,9 @@
       "source": "https://re-touch.tokyo/en/collections/retouch-nu-series/products/nu-wave（公式） ／ https://item.rakuten.co.jp/retouch-tokyo/10000013/（公式ショップ）",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "link-original-hair-balm-997",
@@ -883,7 +948,9 @@
       "source": "https://onecosme.jp/90721 ／ https://my-best.com/products/188917",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "lovechrome-pg-tsuki-premium",
@@ -913,7 +980,9 @@
         "Ameba Pick に表示される商品名と販売先・リンク",
         "K24GP との違い（比べるなら公式ページで）",
         "偽物が出回っているので、Ameba Pick の販売先が正規か"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "lovechrome-k24gp-tsuki-gold",
@@ -944,7 +1013,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "偽物が出回っているので、Ameba Pick の販売先が正規か"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "adenovital-advanced",
@@ -972,7 +1043,9 @@
       "source": "https://www.cosme.net/variations/1204189/ ／ https://wowma.jp/item/155520575",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "sublimic-adenovital",
@@ -1003,7 +1076,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介するのはシャンプーでよいか"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "hairtime-ses-107d-plus-cura",
@@ -1033,7 +1108,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "在庫（品切れの販売先がある）"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "s-heart-s-scalp-brush",
@@ -1064,7 +1141,9 @@
         "Ameba Pick に表示される商品名と販売先・リンク",
         "「プリュス」とショート・ロングの違い",
         "紹介するタイプ"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "refa-ion-care-brush-premium",
@@ -1096,7 +1175,9 @@
       "source": "https://www.cosme.net/products/10239921/ ／ https://www.roomie.jp/2024/10/1329967/",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "refa-heart-brush",
@@ -1127,7 +1208,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "Ameba Pick の販売先が正規か"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "imabari-towel-hairband",
@@ -1155,7 +1238,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "今治タオルの認証マークがある商品か"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "pokemon-hairband",
@@ -1183,7 +1268,9 @@
         "商品の特徴・使い方・容量（メーカーの説明で確認してから facts に足す）",
         "洗顔用かどうか・サイズ",
         "メーカー・洗顔用かどうか（検索で特定できなかった）"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "sinn-purete-multi-benefit-oil",
@@ -1217,7 +1304,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する香り"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     },
     {
       "id": "olaplex-no6",
@@ -1248,7 +1337,9 @@
       "source": "https://www.cosme.net/variations/1026612/（ブランド提供の情報） ／ https://cosmeticworld.ca/pages/directions-no-6-bond-smoother-100ml",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク"
-      ]
+      ],
+      "used_by_owner": true,
+      "owner_note": ""
     }
   ]
 }
