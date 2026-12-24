@@ -8,6 +8,7 @@ import csv
 import json
 import re
 import sys
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -69,6 +70,14 @@ BLOCK_TAGS = {"p", "div", "h2", "h3", "h4", "table", "tr", "td", "th", "li", "ul
 # 長いものから順に判定する
 ENDINGS = ["なんです", "んですよね", "んですよ", "んです", "ですよね", "ですよ", "ですね", "ますよね", "ますよ", "ますね",
            "ましょう", "でしょう", "ません", "ました", "です", "ます", "ください"]
+
+
+# 分かりやすさ・アフィリエイト・AI検索の基準（rules/ai_affiliate.md）。この日付からの記事に使う
+NEW_FORMAT_FROM = "2026-12-26"
+ANSWER_CHARS = (60, 180)
+MAX_RELATED = 3
+PRODUCT_BY = 0.6             # 買う前の人向けの型で、最初の商品名を出す位置（本文の割合）
+OWN_ENTRY = re.compile(r'<a href="https://ameblo\.jp/amityhair/entry-(\d+)\.html"[^>]*>(.*?)</a>', re.S)
 
 
 class Collector(HTMLParser):
@@ -363,6 +372,61 @@ def variety(date, meta, html):
     return ng, warn
 
 
+def load_published():
+    path = ROOT / "data/published_posts.csv"
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def plain(html):
+    return re.sub(r"\s", "", unescape(re.sub(r"<[^>]+>", "", html)))
+
+
+def new_format(date, meta, html, products):
+    """先に答え・合う人／合わない人・関連記事・公開済みとの重なり（rules/ai_affiliate.md）"""
+    ng, warn = [], []
+    body = plain(html.split("LINEにてご予約")[0])
+    m = re.match(r"\s*<div[^>]*>\s*<div[^>]*>\s*<p[^>]*>先に答え</p>(.*?)</div>", html, re.S)
+    if not m:
+        ng.append("記事の一番上に「先に答え」部品がない（プロフィールより前に置く）")
+    else:
+        n = len(plain(m[1]))
+        if not ANSWER_CHARS[0] <= n <= ANSWER_CHARS[1]:
+            ng.append(f"「先に答え」が {n} 字（{ANSWER_CHARS[0]}〜{ANSWER_CHARS[1]} 字にする）")
+        body = body.replace(plain(m[0]), "", 1)
+    names = [plain(p["display_name"]) for p in products if p["id"] in meta.get("affiliate_ids", [])]
+    fit = len(re.findall(r"<td[^>]*>合う人</td>", html))
+    unfit = len(re.findall(r"<td[^>]*>ほかのものが合う人</td>", html))
+    if min(fit, unfit) < len(names):
+        ng.append(f"「合う人・合わない人」部品が商品の数（{len(names)}）より少ない")
+    places = [body.find(x) for x in names if x in body]
+    if meta.get("article_type") in {"選び方・比較", "商品の使い方"} and places and min(places) > len(body) * PRODUCT_BY:
+        warn.append(f"最初の商品名が本文の {min(places) / len(body):.0%} の位置（{PRODUCT_BY:.0%} までに出す）")
+
+    published = load_published()
+    titles = {r["entry_id"]: r["title"] for r in published}
+    related = OWN_ENTRY.findall(html)
+    if not related:
+        warn.append("「あわせて読みたい」がない（関係のある公開済みの記事があれば1〜3本つなぐ）")
+    if len(related) > MAX_RELATED:
+        ng.append(f"関連記事が {len(related)} 本（{MAX_RELATED} 本まで）")
+    for eid, label in related:
+        if eid in titles and plain(label) != plain(titles[eid]):
+            ng.append(f"関連記事の文字がタイトルと違う: {plain(label)} ／ 正しくは {titles[eid]}")
+
+    words = [w.strip("？?").lower() for w in meta.get("main_keyword", "").split()]
+    for r in published:
+        if r["date"] >= date:   # 自分の記事が公開されたあとに確かめ直すとき
+            continue
+        if similarity(r["title"], meta.get("title", "")) >= TITLE_SIMILARITY_LIMIT:
+            ng.append(f"タイトルが公開済みの {r['date']}「{r['title']}」と似すぎ")
+        elif words and all(w in r["title"].lower() for w in words):
+            warn.append(f"公開済みの {r['date']}「{r['title']}」とキーワードが同じ（別の問いに変える）")
+    return ng, warn
+
+
 def check(date):
     ng, warn = [], []
     post = ROOT / "posts" / date
@@ -427,10 +491,11 @@ def check(date):
     # リンクは LINE・店舗・Instagram だけ。商品リンク（アフィリエイトURL）は入れない
     products = load_products()
     affiliate = {item["url"] for item in products}
+    own = {f"https://ameblo.jp/amityhair/entry-{r['entry_id']}.html" for r in load_published()}
     for href in parser.hrefs:
         if href in affiliate or "odsyms15" in href:
             ng.append(f"アフィリエイトURLが入っている（投稿時に本人が設定する）: {href}")
-        elif href not in site:
+        elif href not in site and href not in own:
             ng.append(f"登録されていないリンク: {href}")
     for key in ["line_url", "instagram_url"]:
         url = profile.get(key)
@@ -481,6 +546,10 @@ def check(date):
             ng.append(f"タイトルが {row['date']}「{row['title']}」と似すぎ（{s:.2f}）")
         elif s >= 0.35:
             warn.append(f"タイトルが {row['date']}「{row['title']}」とやや近い（{s:.2f}）")
+    if date >= NEW_FORMAT_FROM:
+        n_ng, n_warn = new_format(date, meta, html, products)
+        ng += n_ng
+        warn += n_warn
     v_ng, v_warn = variety(date, meta, html)
     ng += v_ng
     warn += v_warn

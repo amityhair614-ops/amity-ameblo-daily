@@ -6,14 +6,14 @@ Amity（美容室）のアメブロ用収益記事を、毎日1本だけ新し�
 - 扱うのはこのリポジトリだけ。note・WordPress・動画編集など他のリポジトリには触れない
 - アメブロへのログイン・投稿はしない。有料API・外部サービスは使わない
 - 新規記事のみ。過去記事の書き直しや、既存の posts/ の上書きはしない
-- リンクは rules/profile.json に登録されたもの（LINE・店舗・Instagram）だけ。作成・変更しない
+- リンクは rules/profile.json に登録されたもの（LINE・店舗・Instagram）と、data/published_posts.csv にある自分のブログの公開済み記事だけ（2026-12-25 改訂）。作成・変更しない
 - 商品は data/affiliate_links.json の display_name を名前だけ書く。アフィリエイトURL・購入ボタン・誘導文・広告表示（PR）は HTML に入れない（本人が投稿時に Ameba Pick のリンクと必要な表示を設定する）
 - 商品名・価格・効能・実体験・お客様の声・受賞歴を作らない
 - 定期タスクの作成・変更・削除はしない。rules/・scripts/・templates/・CLAUDE.md は変更しない（本人の指示があるときを除く）
 
 ## 毎日の手順
 1. 日付は日本時間: `DATE=$(TZ=Asia/Tokyo date +%F)`。posts/$DATE/ が既にあれば何も作らずに終了し「既に存在するため作成しなかった」と報告する
-2. 次を読み直す: rules/article_types.md（記事の型・クオリティ・収益の基準。2026-11-26 追加。いちばん優先）、rules/writing_rules.md、rules/story_rules.md、rules/html_style.md、rules/style_analysis.md、rules/profile.json、templates/components.html、data/affiliate_links.json、data/season_calendar.md（季節のおすすめアイテム記事）、data/theme_pool.md、data/theme_history.csv、data/performance.csv、samples/ の見本
+2. `python3 scripts/update_published.py` で公開済みの一覧を新しくする（失敗しても続ける）。次を読み直す: rules/ai_affiliate.md（分かりやすさ・アフィリエイト・AI検索。2026-12-25 追加。いちばん優先）、rules/article_types.md（記事の型・クオリティ・収益の基準）、rules/writing_rules.md、rules/story_rules.md、rules/html_style.md、rules/style_analysis.md、rules/profile.json、templates/components.html、data/affiliate_links.json、data/season_calendar.md（季節のおすすめアイテム記事）、data/theme_pool.md、data/theme_history.csv、data/performance.csv、samples/ の見本
 3. 記事の型とテーマを1つ選ぶ（下の「テーマの選び方」と rules/article_types.md）。`python3 scripts/pick_theme.py` の上位から検討する。直近3本の article.html の見出しと導入を読み、同じ形にしない
 4. 記事を書く（組み立ては rules/article_types.md の型ごと。悩み解決なら rules/story_rules.md。文体は rules/writing_rules.md。直近の記事と同じ構成・見出し・導入・解決策にしない）。書いたら rules/article_types.md「4. クオリティの基準」で読み直す。HTMLは templates/components.html の部品だけで組み立てる
 5. posts/$DATE/article.html（アメブロに貼る本文HTML）と posts/$DATE/meta.json を作る
@@ -34,6 +34,7 @@ Amity（美容室）のアメブロ用収益記事を、毎日1本だけ新し�
 ## テーマの選び方
 - まず型を決める（前の日と同じ型にしない。直近7本で「選び方・比較」「商品の使い方」を2〜3本。rules/article_types.md）
 - data/theme_pool.md から、theme_history.csv で未使用のキーワードを選ぶ（status が published の行はアメブロに公開済みの記事。created と同じく使用済みとして扱う）
+- `scripts/pick_theme.py` が「公開済み」と出したテーマは原則使わない（rules/ai_affiliate.md「4.」）
 - `scripts/pick_theme.py` が「過去記事に近い」と出したテーマは、使うなら対象（年代・髪質・場面）か切り口を変え、meta.json の theme にその違いを書く
 - 直近7本と同じカテゴリ（ショート・ボブ・白髪・くせ毛・ダメージ・シャンプー・トリートメント・ドライヤー・頭皮 等）が3本以上なら、別のカテゴリにする
 - 過去記事と同じ悩み・同じ結論にしない。近いテーマのときは、対象（年代・髪質・場面）か切り口を変える

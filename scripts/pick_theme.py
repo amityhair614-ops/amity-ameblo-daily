@@ -73,6 +73,12 @@ def load_csv(name):
         return list(csv.DictReader(f))
 
 
+def published_same(keyword, published):
+    """メインキーワードの言葉が全部タイトルに入っている公開済みの記事（新しい順）"""
+    words = [w.strip("？?").lower() for w in keyword.split()]
+    return [r for r in reversed(published) if all(w in r["title"].lower() for w in words)]
+
+
 def category_scores(history, performance):
     """performance.csv の収益・クリックをカテゴリごとに合計"""
     cat_by_date = {r["date"]: r["category"] for r in history}
@@ -150,6 +156,7 @@ def main():
     pool, history = calendar + load_pool(), load_csv("theme_history.csv")
     history.sort(key=lambda r: r["date"])
     used = {r["main_keyword"] for r in history}
+    published = load_csv("published_posts.csv")
     recent = history[-RECENT:]
     recent_count = Counter(r["category"] for r in recent)
     last_category = history[-1]["category"] if history else ""
@@ -172,7 +179,7 @@ def main():
                    key=lambda x: x[0], default=(0.0, None))
         products = rank_products(t.get("season_products") or
                                  [l["id"] for l in links if t["category"] in l.get("category", [])], links, group, ago)
-        t.update(index=i, near=near[0], near_title=near[1]["title"] if near[1] else "",
+        t.update(index=i, published=published_same(t["main_keyword"], published), near=near[0], near_title=near[1]["title"] if near[1] else "",
                  blocked=recent_count[t["category"]] >= SAME_CATEGORY_LIMIT,
                  same_as_last=t["category"] == last_category, perf=perf[t["category"]],
                  recent=recent_count[t["category"]], products=products,
@@ -180,7 +187,7 @@ def main():
                  season=0 if t.get("first") else 1 if t.get("month") else 2)
         rows.append(t)
 
-    rows.sort(key=lambda t: (t["blocked"], not t["products"], t["tpen"] >= 3, t["near"] >= NEAR_LIMIT and t["season"] == 2, t["tpen"], t["season"], t["same_as_last"], -t["perf"],
+    rows.sort(key=lambda t: (t["blocked"], not t["products"], t["tpen"] >= 3, bool(t["published"]), t["near"] >= NEAR_LIMIT and t["season"] == 2, t["tpen"], t["season"], t["same_as_last"], -t["perf"],
                              not t["products"], t["recent"], t["index"]))
     print(f"直近{RECENT}本のカテゴリ: " + "、".join(f"{c}{n}" for c, n in recent_count.most_common()))
     print(f"前回のカテゴリ: {last_category or 'なし'}　未使用テーマ: {len(rows)} 個")
@@ -197,6 +204,9 @@ def main():
             notes.append(f"型「{t['type']}」は今回は不可（前回と同じか、悩み解決が多い）")
         if t["blocked"]:
             notes.append(f"直近{RECENT}本で{t['category']}が{t['recent']}本のため不可")
+        if t["published"]:
+            p = t["published"][0]
+            notes.append(f"公開済み {len(t['published'])} 本（{p['date']}「{p['title']}」）→ 原則使わない")
         if t["near"] >= NEAR_LIMIT:
             notes.append(f"過去記事に近い（{t['near']:.2f}「{t['near_title']}」）→ 対象か切り口を変える")
         if t["same_as_last"]:

@@ -1,5 +1,7 @@
 # 文章のルール
 
+「先に答え」・見出しごとの答え・商品の合う人／合わない人・関連記事は rules/ai_affiliate.md（2026-12-25 追加。優先）。
+
 参考記事6本の分析（rules/style_analysis.md）を反映。語り口は samples/articles/ 02〜06 を見本にする。
 rules/style_analysis.md の「決まった言い回し」は参考。合わないときは使わず、下の「文体の基準」を優先する。
 
