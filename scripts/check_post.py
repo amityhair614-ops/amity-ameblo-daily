@@ -388,9 +388,11 @@ def new_format(date, meta, html, products):
     """先に答え・合う人／合わない人・関連記事・公開済みとの重なり（rules/ai_affiliate.md）"""
     ng, warn = [], []
     body = plain(html.split("LINEにてご予約")[0])
-    m = re.match(r"\s*<div[^>]*>\s*<div[^>]*>\s*<p[^>]*>先に答え</p>(.*?)</div>", html, re.S)
+    m = re.match(r"\s*<div[^>]*>\s*<p>Amityの小野です。</p>\s*<div[^>]*>\s*<p[^>]*>先に答え</p>(.*?)</div>", html, re.S)
+    if "ポジティブな雰囲気" in body or 'alt="オノ"' in html:
+        ng.append("廃止した自己紹介・提案スタイルの枠が入っている（冒頭は1行だけ）")
     if not m:
-        ng.append("記事の一番上に「先に答え」部品がない（プロフィールより前に置く）")
+        ng.append("記事の冒頭が「Amityの小野です。」の1行 →「先に答え」の順になっていない")
     else:
         n = len(plain(m[1]))
         if not ANSWER_CHARS[0] <= n <= ANSWER_CHARS[1]:
