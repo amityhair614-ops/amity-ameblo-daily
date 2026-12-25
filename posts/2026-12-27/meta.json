@@ -11,6 +11,19 @@
     "rekera-emulsion-amazon",
     "loa-emulsion"
   ],
+  "eyecatch": {
+    "main": [
+      "リケラとLOA",
+      "どっちを選ぶ？"
+    ],
+    "sub": [
+      "香りと髪の悩みで決める",
+      "乳液トリートメントの違い"
+    ],
+    "hair": "bob",
+    "item": "bottles",
+    "scene": "窓辺のテーブルに置いた無地の乳液ボトル2本と、毛先をさわりながらどちらにするか迷っているボブの女性"
+  },
   "sub_keywords": [
     "リケラ LOA エマルジョン どっち",
     "LOA エマルジョン 香り",

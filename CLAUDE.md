@@ -17,7 +17,8 @@ Amity（美容室）のアメブロ用収益記事を、毎日1本だけ新し�
 3. 記事の型とテーマを1つ選ぶ（下の「テーマの選び方」と rules/article_types.md）。`python3 scripts/pick_theme.py` の上位から検討する。直近3本の article.html の見出しと導入を読み、同じ形にしない
 4. 記事を書く（組み立ては rules/article_types.md の型ごと。悩み解決なら rules/story_rules.md。文体は rules/writing_rules.md。直近の記事と同じ構成・見出し・導入・解決策にしない）。書いたら rules/article_types.md「4. クオリティの基準」で読み直す。HTMLは templates/components.html の部品だけで組み立てる
 5. posts/$DATE/article.html（アメブロに貼る本文HTML）と posts/$DATE/meta.json を作る
-   - meta.json: `{"date","title","theme","main_keyword","category","article_type","main_fix","search_intent","affiliate_ids":[],"sub_keywords":[]}`（article_type・main_fix は rules/article_types.md の言葉から）
+   - meta.json: `{"date","title","theme","main_keyword","category","article_type","main_fix","search_intent","affiliate_ids":[],"sub_keywords":[],"eyecatch":{}}`（article_type・main_fix は rules/article_types.md の言葉から）
+   - `node scripts/make_eyecatch.mjs $DATE` で posts/$DATE/eyecatch.jpg を作り、Read で開いて文字切れ・重なりがないかを見る（eyecatch の書き方は rules/ai_affiliate.md「1.」）
    - 商品は登録商品から1つ以上（基本1つ、多くて2つ）。pick_theme.py の「今回すすめる」から選び、直近3本と同じ商品にしない（rules/article_types.md「6.」）。合う商品がないときだけ affiliate_ids を空にし、`"no_product_reason"` に理由と追加が必要な商品の種類を書く
 6. `python3 scripts/check_post.py $DATE` が OK になるまで直す。NG のまま保存しない
 7. iPhoneの幅（390px）で表示を確認する: `node scripts/render_check.mjs $DATE` で画像を作り、Read で開いて崩れ・はみ出しがないかを目で見る

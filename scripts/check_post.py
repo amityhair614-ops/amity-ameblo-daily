@@ -75,6 +75,8 @@ ENDINGS = ["なんです", "んですよね", "んですよ", "んです", "で�
 
 # 分かりやすさ・アフィリエイト・AI検索の基準（rules/ai_affiliate.md）。この日付からの記事に使う
 NEW_FORMAT_FROM = "2026-12-26"
+# クイズの枠（冒頭のあいさつのすぐ下。選択肢3つ）
+QUIZ_BOX = r"<div[^>]*><div[^>]*><span[^>]*>早速クイズです。</span></div><p[^>]*>(?:(?!</p>).)*</p>(?:<div[^>]*>(?:(?!</div>).)*</div>){3}<p[^>]*>答えは記事の最後にあります</p></div>"
 ANSWER_CHARS = (40, 130)     # 結論1文＋小さな表
 ANSWER_LEAD = 45             # 結論の1文の上限
 MIN_VISUALS = 2              # 本文の表・グラフ（先に答え・合う人の表は数えない）
@@ -393,11 +395,11 @@ def new_format(date, meta, html, products):
     """先に答え・合う人／合わない人・関連記事・公開済みとの重なり（rules/ai_affiliate.md）"""
     ng, warn = [], []
     body = plain(html.split("LINEにてご予約")[0])
-    m = re.match(r"\s*<div[^>]*>\s*<p>Amityの小野です。</p>\s*<div[^>]*>\s*<p[^>]*>先に答え</p>(.*?)</div>", html, re.S)
+    m = re.match(r"\s*<div[^>]*>\s*<p>Amityの小野です。</p>\s*" + QUIZ_BOX + r"\s*<div[^>]*>\s*<p[^>]*>先に答え</p>(.*?)</div>", html, re.S)
     if "ポジティブな雰囲気" in body or 'alt="オノ"' in html:
         ng.append("廃止した自己紹介・提案スタイルの枠が入っている（冒頭は1行だけ）")
     if not m:
-        ng.append("記事の冒頭が「Amityの小野です。」の1行 →「先に答え」の順になっていない")
+        ng.append("記事の冒頭が「Amityの小野です。」の1行 → クイズ →「先に答え」の順になっていない（部品をそのまま使う）")
     else:
         n = len(plain(m[1]))
         if not ANSWER_CHARS[0] <= n <= ANSWER_CHARS[1]:
@@ -406,6 +408,17 @@ def new_format(date, meta, html, products):
         if lead and len(plain(lead[1])) > ANSWER_LEAD:
             ng.append(f"「先に答え」の結論が {len(plain(lead[1]))} 字（{ANSWER_LEAD} 字までの1文にする）")
         body = body.replace(plain(m[0]), "", 1)
+    q, a, matome = html.find("早速クイズです。"), html.find("クイズの答え</span>"), html.find(">まとめ")
+    if q >= 0 and not (0 < matome < a < html.find("LINEにてご予約")):
+        ng.append("「クイズの答え」が記事の最後（まとめのあと・LINE の前）にない")
+    if q >= 0 and a >= 0 and not re.search(r"正解は\s*[①②③]", html[a:a + 400]):
+        ng.append("「クイズの答え」に「正解は ①〜③」がない")
+    if not re.search(r"</h2>\s*<p><br></p>", html):
+        ng.append("大見出し h2 のすぐ下に、アイキャッチ画像を入れる空行 <p><br></p> がない")
+    if not (meta.get("eyecatch") or {}).get("main"):
+        ng.append("meta.json に eyecatch がない（scripts/make_eyecatch.mjs の説明どおりに書く）")
+    elif not (ROOT / "posts" / date / "eyecatch.jpg").exists():
+        ng.append("eyecatch.jpg がない（node scripts/make_eyecatch.mjs で作る）")
     visuals = html.count("<table") - len(re.findall(r"<td[^>]*>合う人</td>", html)) - (m[1].count("<table") if m else 0)
     if visuals < MIN_VISUALS:
         ng.append(f"本文の表・グラフが {visuals} つ（{MIN_VISUALS} つ以上にする）")

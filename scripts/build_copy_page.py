@@ -4,12 +4,16 @@
 使い方: python3 scripts/build_copy_page.py
 posts/ の新しい順に最大7本を載せる。1本目が最新。
 """
-import html
+import base64
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 KEEP = 7
+IMAGE_KEEP = 3   # 画像を載せるのは新しい3本（ページを重くしないため）
+PROMPT = ("横長（1200×630）のブログのアイキャッチ画像。やわらかい水彩画のイラスト。生成りと淡い緑、自然光の入る窓辺、葉の飾り。"
+          "場面：{scene}。左側に余白をとり、濃い緑の明朝体で大きく「{main}」、その下に小さく「{sub}」と日本語を正確に入れる。"
+          "商品のロゴや実在の商品名のラベル、実在の人物に似た顔は入れない。")
 
 # Artifact に publish するため <!doctype>・<html>・<head>・<body> は書かない（公開時に付く）
 PAGE = """<title>アメブロ記事コピー</title>
@@ -31,6 +35,7 @@ select {{ width:100%; font-size:16px; padding:10px; border:1px solid var(--line)
 button {{ width:100%; font-size:17px; font-weight:700; padding:14px; margin-top:10px; border:0; border-radius:12px; background:var(--accent); color:var(--accent-text); }}
 button.sub {{ background:transparent; color:var(--accent); border:1px solid var(--accent); }}
 textarea {{ width:100%; height:120px; font-size:12px; margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:8px; background:var(--bg); color:var(--text); }}
+#eye img {{ width:100%; border-radius:10px; display:block; margin-top:8px; }}
 .msg {{ text-align:center; font-size:14px; min-height:20px; margin-top:8px; color:var(--accent); }}
 .preview {{ background:#fff; color:#333; border-radius:10px; padding:12px; margin-top:12px; overflow-x:auto; }}
 .preview p {{ margin:0; padding:0; }}
@@ -47,6 +52,13 @@ details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
   <div class="msg" id="msg"></div>
   <textarea id="src" readonly></textarea>
 </div>
+<div class="card" id="eye">
+  <div class="title">題名の下に入れる画像</div>
+  <div class="meta">画像を長押し →「写真に保存」。アメブロの編集画面で、題名のすぐ下に入れてください。</div>
+  <img id="img" alt="アイキャッチ画像">
+  <button id="copyPrompt" class="sub">画像AI用の指示文をコピー</button>
+  <div class="msg" id="msg2"></div>
+</div>
 <div class="card">
   <details><summary>表示の確認（プレビュー・アメブロに近い表示）</summary><div class="preview" id="pv"></div></details>
 </div>
@@ -56,7 +68,7 @@ details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
 const POSTS = {posts};
 const $ = id => document.getElementById(id);
 POSTS.forEach((p, i) => {{ const o = document.createElement('option'); o.value = i; o.textContent = p.date + (i === 0 ? '（最新）' : '') + '　' + p.title; $('pick').appendChild(o); }});
-function show(i) {{ const p = POSTS[i]; $('t').textContent = p.title; $('m').textContent = p.date + '・' + p.theme; $('src').value = p.html; $('pv').innerHTML = p.html; $('msg').textContent = ''; }}
+function show(i) {{ const p = POSTS[i]; $('t').textContent = p.title; $('m').textContent = p.date + '・' + p.theme; $('src').value = p.html; $('pv').innerHTML = p.html; $('msg').textContent = $('msg2').textContent = ''; $('eye').hidden = !p.image; if (p.image) $('img').src = p.image; }}
 async function copy(text, label) {{
   try {{ await navigator.clipboard.writeText(text); $('msg').textContent = label + 'をコピーしました'; return; }} catch (e) {{}}
   const ta = $('src'); const keep = ta.value; ta.value = text; ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
@@ -68,6 +80,7 @@ async function copy(text, label) {{
 $('pick').onchange = e => show(+e.target.value);
 $('copyHtml').onclick = () => copy(POSTS[+$('pick').value].html, '本文HTML');
 $('copyTitle').onclick = () => copy(POSTS[+$('pick').value].title, 'タイトル');
+$('copyPrompt').onclick = async () => {{ await copy(POSTS[+$('pick').value].prompt, '指示文'); $('msg2').textContent = $('msg').textContent; }};
 if (POSTS.length) show(0); else $('t').textContent = 'まだ記事がありません';
 </script>
 """
@@ -79,7 +92,12 @@ def main():
         a, m = d / "article.html", d / "meta.json"
         if a.exists() and m.exists():
             meta = json.loads(m.read_text(encoding="utf-8"))
-            posts.append({"date": meta["date"], "title": meta["title"], "theme": meta["theme"],
+            e, img = meta.get("eyecatch") or {}, d / "eyecatch.jpg"
+            image = ""
+            if img.exists() and len(posts) < IMAGE_KEEP:
+                image = "data:image/jpeg;base64," + base64.b64encode(img.read_bytes()).decode()
+            prompt = PROMPT.format(scene=e.get("scene", ""), main=" ".join(e.get("main", [])), sub=" ".join(e.get("sub", [])))
+            posts.append({"image": image, "prompt": prompt if e else "", "date": meta["date"], "title": meta["title"], "theme": meta["theme"],
                           "html": a.read_text(encoding="utf-8").strip()})
         if len(posts) == KEEP:
             break
