@@ -1,18 +1,19 @@
 # amity-ameblo-daily
 
-Amity（美容室）のアメブロ用収益記事を、毎日1本だけ新しく作るリポジトリ。
+Amity（美容室）のアメブロ用収益記事を毎日1本と、同じテーマのWordPress版（tomooono.com）を1本、新しく作るリポジトリ。
 
 ## 守ること
-- 扱うのはこのリポジトリだけ。note・WordPress・動画編集など他のリポジトリには触れない
-- アメブロへのログイン・投稿はしない。有料API・外部サービスは使わない
+- 扱うのはこのリポジトリだけ。note・WordPress（amity-wp-blog）・動画編集など他のリポジトリには触れない。WordPress版の記事はこのリポジトリの wp/ に作る（2026-12-26 本人の指示）
+- アメブロ・WordPressへのログイン・投稿はしない（公開ページを見るだけ）。有料API・外部サービスは使わない
 - 新規記事のみ。過去記事の書き直しや、既存の posts/ の上書きはしない
 - リンクは rules/profile.json に登録されたもの（LINE・店舗・Instagram）と、data/published_posts.csv にある自分のブログの公開済み記事だけ（2026-12-25 改訂）。作成・変更しない
+- WordPress版のリンクは、profile.json 登録分と data/wp_published.csv にある tomooono.com の公開済み記事だけ。広告表示の1行だけは scripts/check_wp.py が自動で入れる
 - 商品は data/affiliate_links.json の display_name を名前だけ書く。アフィリエイトURL・購入ボタン・誘導文・広告表示（PR）は HTML に入れない（本人が投稿時に Ameba Pick のリンクと必要な表示を設定する）
 - 商品名・価格・効能・実体験・お客様の声・受賞歴を作らない
 - 定期タスクの作成・変更・削除はしない。rules/・scripts/・templates/・CLAUDE.md は変更しない（本人の指示があるときを除く）
 
 ## 毎日の手順
-1. 日付は日本時間: `DATE=$(TZ=Asia/Tokyo date +%F)`。posts/$DATE/ が既にあれば何も作らずに終了し「既に存在するため作成しなかった」と報告する
+1. 日付は日本時間: `DATE=$(TZ=Asia/Tokyo date +%F)`。posts/$DATE/ と wp/$DATE/ が両方あれば何も作らずに終了し「既に存在するため作成しなかった」と報告する。posts/$DATE/ だけあるときは、アメブロの記事には触れず手順8-2のWordPress版だけ作る
 2. `python3 scripts/update_published.py` で公開済みの一覧を新しくする（失敗しても続ける）。次を読み直す: rules/ai_affiliate.md（分かりやすさ・アフィリエイト・AI検索。2026-12-25 追加。いちばん優先）、rules/article_types.md（記事の型・クオリティ・収益の基準）、rules/writing_rules.md、rules/story_rules.md、rules/html_style.md、rules/style_analysis.md、rules/profile.json、templates/components.html、data/affiliate_links.json、data/season_calendar.md（季節のおすすめアイテム記事）、data/theme_pool.md、data/theme_history.csv、data/performance.csv、samples/ の見本
 3. 記事の型とテーマを1つ選ぶ（下の「テーマの選び方」と rules/article_types.md）。`python3 scripts/pick_theme.py` の上位から検討する。直近3本の article.html の見出しと導入を読み、同じ形にしない
 4. 記事を書く（組み立ては rules/article_types.md の型ごと。悩み解決なら rules/story_rules.md。文体は rules/writing_rules.md。直近の記事と同じ構成・見出し・導入・解決策にしない）。書いたら rules/article_types.md「4. クオリティの基準」で読み直す。HTMLは templates/components.html の部品だけで組み立てる
@@ -23,10 +24,11 @@ Amity（美容室）のアメブロ用収益記事を、毎日1本だけ新し�
 6. `python3 scripts/check_post.py $DATE` が OK になるまで直す。NG のまま保存しない
 7. iPhoneの幅（390px）で表示を確認する: `node scripts/render_check.mjs $DATE` で画像を作り、Read で開いて崩れ・はみ出しがないかを目で見る
 8. data/theme_history.csv に1行追加する（status は `created`）
+8-2. WordPress版を作る（rules/wordpress.md を読む）。`python3 scripts/update_wp_published.py`（失敗しても続ける）→ 同じテーマを文章と切り口を変えて wp/$DATE/body.html と meta.json に書く → `node scripts/make_eyecatch.mjs $DATE wp` → `python3 scripts/check_wp.py $DATE` が OK になるまで直す → `node scripts/render_check.mjs $DATE wp` の画像を Read で見る。どうしても OK にならないときは wp/$DATE/ を消してアメブロだけで進む
 9. `python3 scripts/build_copy_page.py` で copy/index.html を作り直す
 10. コミットして main に push する（force push・rebase・amend はしない。拒否されたら `git pull --no-rebase origin main` してから再 push。ネットワークエラーは 2・4・8・16秒待って最大4回）
 11. コピー用ページを更新する: data/copy_page.json の url を Artifact の read で読み、copy/index.html をその url に publish する（新しい url を作らない）
-12. origin/main に posts/$DATE/article.html と meta.json があることを確認できたときだけ「成功」と報告する（タイトル・記事の型・テーマ・使った商品と商品名を置いた回数・コピー用ページのURL。商品が無かったときは「追加が必要な商品」も。url が空の商品を使ったときは「Ameba Pick のリンク確認が必要」も。facts_level が「名前から分かる種類だけ」の商品を使ったときは「特徴が未確認の商品」も）
+12. origin/main に posts/$DATE/article.html と meta.json があることを確認できたときだけ「成功」と報告する（WordPress版は wp/$DATE/article.html も確認し、タイトルと「成功／失敗」を続けて書く。タイトル・記事の型・テーマ・使った商品と商品名を置いた回数・コピー用ページのURL。商品が無かったときは「追加が必要な商品」も。url が空の商品を使ったときは「Ameba Pick のリンク確認が必要」も。facts_level が「名前から分かる種類だけ」の商品を使ったときは「特徴が未確認の商品」も）
 
 ## 失敗したとき
 - 途中で止まったら logs/failures.md に「日付・止まった手順・理由」を追記して push し、「失敗」と報告する

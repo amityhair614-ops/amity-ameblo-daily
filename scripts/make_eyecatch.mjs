@@ -1,5 +1,5 @@
 // 題名の下に入れるアイキャッチ画像を作る（水彩風。外部サービスは使わない）。
-// 使い方: node scripts/make_eyecatch.mjs YYYY-MM-DD  → posts/YYYY-MM-DD/eyecatch.jpg（1080×567）
+// 使い方: node scripts/make_eyecatch.mjs YYYY-MM-DD [wp]  → posts/（wp を付けると wp/）YYYY-MM-DD/eyecatch.jpg（1080×567）
 // meta.json の eyecatch: {"main":["1行目","2行目"],"sub":["小さい行"],"hair":"bob|short|long","item":"bottles|comb|brush|dryer|shampoo","scene":"画像AI用の場面の説明"}
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -8,7 +8,7 @@ import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const date = process.argv[2];
 if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) { console.log('使い方: node scripts/make_eyecatch.mjs YYYY-MM-DD'); process.exit(2); }
-const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'posts', date);
+const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', process.argv[3] === 'wp' ? 'wp' : 'posts', date);
 const e = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8')).eyecatch;
 if (!e?.main?.length) { console.log('NG: meta.json に eyecatch.main がない'); process.exit(1); }
 
