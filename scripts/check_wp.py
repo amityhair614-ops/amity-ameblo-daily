@@ -45,7 +45,7 @@ def check(date):
     ameblo = (post / "article.html").read_text(encoding="utf-8")
     a_meta = json.loads((post / "meta.json").read_text(encoding="utf-8"))
     title = meta.get("title", "")
-    for key in ("date", "title", "description", "main_keyword", "angle", "affiliate_ids", "eyecatch"):
+    for key in ("date", "title", "description", "main_keyword", "angle", "affiliate_ids"):
         if not meta.get(key) and key != "affiliate_ids":
             ng.append(f"meta.json に {key} がない")
     if meta.get("date") != date:
@@ -76,8 +76,6 @@ def check(date):
         ng.append(f"本文の表・グラフが足りない（{cp.MIN_VISUALS} つ以上）")
     if "box-sizing:border-box" in body and "目安のイメージ" not in body:
         ng.append("グラフに「目安のイメージ」の注意書きがない")
-    if not (d / "eyecatch.jpg").exists():
-        ng.append("eyecatch.jpg がない（node scripts/make_eyecatch.mjs 日付 wp）")
 
     # 文章（アメブロと同じ基準）
     para = cp.Paragraphs()

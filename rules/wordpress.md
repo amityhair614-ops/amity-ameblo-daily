@@ -18,8 +18,8 @@
 
 ## 作るもの
 - `wp/$DATE/body.html`：アメブロと同じ部品で書いた元の本文（段落の間の空行もアメブロと同じに入れる）
-- `wp/$DATE/meta.json`：`{"date","title","description","main_keyword","angle","affiliate_ids":[],"eyecatch":{}}`。description は検索に出る説明文（80〜130字）
-- `wp/$DATE/eyecatch.jpg`：`node scripts/make_eyecatch.mjs $DATE wp`
+- `wp/$DATE/meta.json`：`{"date","title","description","main_keyword","angle","affiliate_ids":[]}`。description は検索に出る説明文（80〜130字）
+- アイキャッチ画像は作らない（2026-12-26 本人の指示。画像はアメブロだけ）
 - `wp/$DATE/article.html`：`python3 scripts/check_wp.py $DATE` が作る（手で直さない）。見出しの飾りと空行を外し、商品があれば広告表示の1行を一番上に入れる（WordPressだけ。アメブロには入れない）
 
 ## 失敗したとき

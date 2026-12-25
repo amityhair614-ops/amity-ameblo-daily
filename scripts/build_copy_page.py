@@ -77,7 +77,7 @@ details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
 const ALL = {posts}; let POSTS = [], KIND = 'a';
 const $ = id => document.getElementById(id);
 const TEXT = {{ a: ['題名の下に入れる画像', '画像を長押し →「写真に保存」。アメブロの編集画面で、題名のすぐ下に入れてください。', 'アメブロの「HTML表示」に切り替えてから貼り付けてください。'],
-  w: ['アイキャッチ画像', '画像を長押し →「写真に保存」。WordPressのアイキャッチ画像に設定してください。', 'WordPressの「カスタムHTML」か「テキスト」の画面に貼り付けてください。商品のリンクは投稿時に入れてください。'] }};
+  w: ['', '', 'WordPressの「カスタムHTML」か「テキスト」の画面に貼り付けてください。商品のリンクは投稿時に入れてください。'] }};
 function tab(k) {{
   KIND = k; POSTS = ALL.filter(p => p.kind === k); $('pick').textContent = '';
   POSTS.forEach((p, i) => {{ const o = document.createElement('option'); o.value = i; o.textContent = p.date + (i === 0 ? '（最新）' : '') + '　' + p.title; $('pick').appendChild(o); }});
@@ -113,7 +113,7 @@ def load(folder, kind):
             meta = json.loads(m.read_text(encoding="utf-8"))
             e, img = meta.get("eyecatch") or {}, d / "eyecatch.jpg"
             image = ""
-            if img.exists() and len(posts) < IMAGE_KEEP:
+            if kind == "a" and img.exists() and len(posts) < IMAGE_KEEP:
                 image = "data:image/jpeg;base64," + base64.b64encode(img.read_bytes()).decode()
             prompt = PROMPT.format(scene=e.get("scene", ""), main=" ".join(e.get("main", [])), sub=" ".join(e.get("sub", [])))
             posts.append({"kind": kind, "desc": meta.get("description", ""), "image": image, "prompt": prompt if e else "", "date": meta["date"], "title": meta["title"], "theme": meta.get("theme") or meta.get("angle", ""),
