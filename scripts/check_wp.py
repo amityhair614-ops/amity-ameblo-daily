@@ -11,6 +11,7 @@ import re
 import sys
 
 import check_post as cp
+import space_lines
 
 AD = '<p style="font-size:13px;color:#777777;">※この記事にはアフィリエイト広告を含みます。</p>'
 DESC = (80, 130)
@@ -20,22 +21,11 @@ WP_LINK = re.compile(r'<a href="https://tomooono\.com/\?p=(\d+)"[^>]*>(.*?)</a>'
 PAGES = {"5768", "5714"}  # 料金・予約のページ
 
 
-def one_sentence(m):
-    """1文ごとに段落を分ける（2026-12-26 本人の指示。リンクのある段落と「」の中は分けない）"""
-    if "<a " in m[1]:
-        return m[0]
-    parts = [x.strip() for x in re.split(r"<br>|(?<=[。！？])(?![」』）<])", m[1]) if x.strip()]
-    if any(x.count("<strong") != x.count("</strong>") or x.count("「") != x.count("」") for x in parts):
-        return m[0]
-    return "\n".join(f"<p>{x}</p>" for x in parts)
-
-
 def build(body, has_product):
     """見出しの飾りと空行は WordPress のテーマに任せる。本文は1文ごとに段落を分ける"""
     out = re.sub(r"<(h[23])\s[^>]*>", r"<\1>", body)
     out = re.sub(r"<p><br></p>\s*", "", out)
-    head, line, tail = out.partition("LINEにてご予約")
-    out = re.sub(r"<p>(.*?)</p>", one_sentence, head, flags=re.S) + line + tail
+    out = space_lines.split_lines(out, "\n")
     if has_product:
         out = out.replace("<p>Amityの小野です。</p>", AD + "\n<p>Amityの小野です。</p>", 1)
     return out.strip() + "\n"

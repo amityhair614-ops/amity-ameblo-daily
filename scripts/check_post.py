@@ -12,6 +12,8 @@ from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
+import space_lines
+
 ROOT = Path(__file__).resolve().parent.parent
 
 FORBIDDEN_WORDS = ["僕は", "思います", "候補", "先日お客様", "お客様から", "実際に使って"]
@@ -38,6 +40,7 @@ AGE = re.compile(r"[0-9０-９]+\s*代|年齢を重ね|年齢とともに|加齢
 TITLE_SIMILARITY_LIMIT = 0.5
 QA_HEAD = "お客様からの質問"      # 2026-12-27 の記事から。それより前は「よくある質問」
 QA_HEAD_FROM = "2026-12-27"
+SPACE_FROM = "2026-12-27"         # この日の記事から1文ごとに1行あける（2026-12-26 本人の指示）
 # 記事の型と主な解決策（rules/article_types.md）
 ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "美容師のNG集", "季節・行事", "美容室の使い方"]
 BUY_TYPES = {"選び方・比較", "商品の使い方", "季節・行事"}  # 季節・行事は季節のおすすめアイテム記事
@@ -505,6 +508,8 @@ def check(date):
     r_ng, r_warn = readability(html)
     ng += r_ng
     warn += r_warn
+    if date >= SPACE_FROM and space_lines.space(html) != html:
+        ng.append("1文ごとに1行あいていない段落がある（python3 scripts/space_lines.py 日付 で直す）")
     n = len(re.sub(r"\s", "", text))
     if n > MAX_CHARS:
         ng.append(f"本文 {n} 字（{MAX_CHARS} 字までにする）")
