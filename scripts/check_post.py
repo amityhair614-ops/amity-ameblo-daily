@@ -36,14 +36,15 @@ MIN_PRODUCTS, MAX_PRODUCTS = 1, 2  # 1記事1商品以上、多くて2商品（r
 # 年代は書かない（rules/writing_rules.md「年代を書かない」）
 AGE = re.compile(r"[0-9０-９]+\s*代|年齢を重ね|年齢とともに|加齢|アラサー|アラフォー|アラフィフ")
 TITLE_SIMILARITY_LIMIT = 0.5
-REQUIRED_TEXT = ["よくある質問", "まとめ"]
+QA_HEAD = "お客様からの質問"      # 2026-12-27 の記事から。それより前は「よくある質問」
+QA_HEAD_FROM = "2026-12-27"
 # 記事の型と主な解決策（rules/article_types.md）
 ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "美容師のNG集", "季節・行事", "美容室の使い方"]
 BUY_TYPES = {"選び方・比較", "商品の使い方", "季節・行事"}  # 季節・行事は季節のおすすめアイテム記事
 MAIN_FIXES = ["乾かし方", "カット", "アイテム選び", "アイテムの使い方", "洗い方", "スタイリング", "毎日の習慣",
               "美容室での相談", "季節の対策"]
 MAX_PROBLEM_TYPE_IN_7 = 3
-H3_FIXED = ("よくある質問", "まとめ")
+H3_FIXED = ("よくある質問", QA_HEAD, "まとめ")
 # 話し言葉のリズム（rules/writing_rules.md「文体の基準」）
 DESU_MASU = re.compile(r"(です|ます|ません|ました|でしょう)。$")
 MAX_DESU_RATIO = 0.7
@@ -470,7 +471,7 @@ def check(date):
         if word in text:
             ng.append(f"AIっぽい言い回し「{word}」がある（励ましすぎ・きれいにまとめすぎない）")
     for word in FORBIDDEN_WORDS:
-        if word in text or word in meta.get("title", ""):
+        if word in text.replace(QA_HEAD, "") or word in meta.get("title", ""):
             ng.append(f"使わない言葉「{word}」がある")
     # 最後の LINE・店舗・Instagram は決まった文なので、リズムの確認から外す
     lines = Paragraphs()
@@ -484,8 +485,9 @@ def check(date):
     n = len(re.sub(r"\s", "", text))
     if n > MAX_CHARS:
         ng.append(f"本文 {n} 字（{MAX_CHARS} 字までにする）")
-    for need in REQUIRED_TEXT:
-        if need not in text:
+    heads = [plain(h) for h in re.findall(r"<h3[^>]*>(.*?)</h3>", html, re.S)]
+    for need in [QA_HEAD if date >= QA_HEAD_FROM else "よくある質問", "まとめ"]:
+        if not any(h.startswith(need) for h in heads):
             ng.append(f"「{need}」の見出しがない")
     if PRICE.search(text):
         ng.append(f"価格の記載がある（「{PRICE.search(text).group()}」）。価格はリンク先で確認と書く")
