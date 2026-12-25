@@ -76,6 +76,8 @@ ENDINGS = ["なんです", "んですよね", "んですよ", "んです", "で�
 NEW_FORMAT_FROM = "2026-12-26"
 ANSWER_CHARS = (60, 180)
 MAX_RELATED = 3
+# 「美容師の私も使っている」などは書かない（2026-12-26 本人の指示）
+OWNER_USE = re.compile(r"美容師の私|私[はも](?:[^。]{0,12})使って|愛用|と感じています")
 PRODUCT_BY = 0.6             # 買う前の人向けの型で、最初の商品名を出す位置（本文の割合）
 OWN_ENTRY = re.compile(r'<a href="https://ameblo\.jp/amityhair/entry-(\d+)\.html"[^>]*>(.*?)</a>', re.S)
 
@@ -407,12 +409,9 @@ def new_format(date, meta, html, products):
     if meta.get("article_type") in {"選び方・比較", "商品の使い方"} and places and min(places) > len(body) * PRODUCT_BY:
         warn.append(f"最初の商品名が本文の {min(places) / len(body):.0%} の位置（{PRODUCT_BY:.0%} までに出す）")
 
-    used = {p["id"]: p.get("used_by_owner") for p in products}
-    said = re.findall(r"私も(?:普段から)?使って", body)
-    if len(said) > 1:
-        ng.append(f"「私も使って〜」が {len(said)} 回（1記事1回まで）")
-    if said and not all(used.get(i) for i in meta.get("affiliate_ids", [])):
-        ng.append("本人が使っていると確認していない商品がある記事に「私も使って〜」と書いている")
+    m = OWNER_USE.search(body)
+    if m:
+        ng.append(f"本人が使っていると伝える言い方「{m.group()}」がある（自然な流れですすめる。rules/ai_affiliate.md「3.」）")
     for p in products:
         if p["id"] in meta.get("affiliate_ids", []) and int(date[5:7]) in p.get("off_months", []):
             ng.append(f"商品「{p['id']}」は {int(date[5:7])} 月は時期が合わない（off_months）")
