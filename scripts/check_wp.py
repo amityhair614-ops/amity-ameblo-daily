@@ -61,16 +61,16 @@ def check(date):
     c.close()
     ng += c.errors + ([f"閉じていないタグ: {c.stack}"] if c.stack else [])
     text = "".join(c.text)
-    if not re.match(r"\s*<div[^>]*>\s*<p>Amityの小野です。</p>\s*" + cp.QUIZ_BOX + r"\s*<div[^>]*>\s*<p[^>]*>先に答え</p>", body, re.S):
-        ng.append("冒頭が「Amityの小野です。」→ クイズ →「先に答え」の順になっていない")
-    order = [body.find(x) for x in ("早速クイズです。", "先に答え", "<h2", ">お客様からの質問", ">まとめ", "クイズの答え</span>", "LINEにてご予約", ">Amity料金に関して", ">Instagramへ")]
+    if not re.match(r"\s*<div[^>]*>\s*<p>Amityの小野です。</p>\s*" + cp.QUIZ_BOX + r"\s*<div[^>]*>\s*<p[^>]*>今回の記事の大事なポイント</p>", body, re.S):
+        ng.append("冒頭が「Amityの小野です。」→ クイズ →「今回の記事の大事なポイント」の順になっていない")
+    order = [body.find(x) for x in ("早速クイズです。", "今回の記事の大事なポイント", "<h2", ">お客様からの質問", ">まとめ", "クイズの答え</span>", "LINEにてご予約", ">Amity料金に関して", ">Instagramへ")]
     if -1 in order or order != sorted(order):
-        ng.append("部品が足りないか順番が違う（クイズ→先に答え→h2→お客様からの質問→まとめ→クイズの答え→LINE→店舗→Instagram）")
+        ng.append("部品が足りないか順番が違う（クイズ→今回の記事の大事なポイント→h2→お客様からの質問→まとめ→クイズの答え→LINE→店舗→Instagram）")
     if c.tags.count("h2") != 1:
         ng.append("大見出し h2 は1つだけ")
-    lead = re.search(r"先に答え</p>\s*<p[^>]*>(.*?)</p>", body, re.S)
+    lead = re.search(r"今回の記事の大事なポイント</p>\s*<p[^>]*>(.*?)</p>", body, re.S)
     if lead and len(cp.plain(lead[1])) > cp.ANSWER_LEAD:
-        ng.append(f"「先に答え」の結論が {len(cp.plain(lead[1]))} 字（{cp.ANSWER_LEAD} 字まで）")
+        ng.append(f"「今回の記事の大事なポイント」の結論が {len(cp.plain(lead[1]))} 字（{cp.ANSWER_LEAD} 字まで）")
     fit = len(re.findall(r"<td[^>]*>合う人</td>", body))
     if body.count("<table") - fit - 1 < cp.MIN_VISUALS:
         ng.append(f"本文の表・グラフが足りない（{cp.MIN_VISUALS} つ以上）")

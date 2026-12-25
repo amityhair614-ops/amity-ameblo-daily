@@ -14,7 +14,7 @@
 - 画像は rules/profile.json の allowed_images（顔写真・LINEボタン）だけ。新しい画像URLを作らない
 
 ## 並び順（記事の上から）
-1. 「Amityの小野です。」の1行 → クイズ → 「先に答え」（2026-12-25 改訂。rules/ai_affiliate.md「1.」）
+1. 「Amityの小野です。」の1行 → クイズ → 「今回の記事の大事なポイント」（2026-12-25 改訂。rules/ai_affiliate.md「1.」）
 2. 大見出し h2（タイトルと同じ文）→ 空行1つ（アイキャッチ画像の場所）
 3. 導入（相談の吹き出し → 毎日の場面 → 心の声の黄色枠）
 4. 小見出し h3 をテーマに合わせて3〜7個くらい（並びは型で変える。rules/article_types.md。悩み解決なら rules/story_rules.md）
