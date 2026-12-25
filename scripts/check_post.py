@@ -75,7 +75,9 @@ ENDINGS = ["なんです", "んですよね", "んですよ", "んです", "で�
 
 # 分かりやすさ・アフィリエイト・AI検索の基準（rules/ai_affiliate.md）。この日付からの記事に使う
 NEW_FORMAT_FROM = "2026-12-26"
-ANSWER_CHARS = (60, 180)
+ANSWER_CHARS = (40, 130)     # 結論1文＋小さな表
+ANSWER_LEAD = 45             # 結論の1文の上限
+MIN_VISUALS = 2              # 本文の表・グラフ（先に答え・合う人の表は数えない）
 MAX_RELATED = 3
 # 「美容師の私も使っている」などは書かない（2026-12-26 本人の指示）
 OWNER_USE = re.compile(r"美容師の私|私[はも](?:[^。]{0,12})使って|愛用|と感じています")
@@ -400,7 +402,15 @@ def new_format(date, meta, html, products):
         n = len(plain(m[1]))
         if not ANSWER_CHARS[0] <= n <= ANSWER_CHARS[1]:
             ng.append(f"「先に答え」が {n} 字（{ANSWER_CHARS[0]}〜{ANSWER_CHARS[1]} 字にする）")
+        lead = re.search(r"<p[^>]*>(.*?)</p>", m[1], re.S)
+        if lead and len(plain(lead[1])) > ANSWER_LEAD:
+            ng.append(f"「先に答え」の結論が {len(plain(lead[1]))} 字（{ANSWER_LEAD} 字までの1文にする）")
         body = body.replace(plain(m[0]), "", 1)
+    visuals = html.count("<table") - len(re.findall(r"<td[^>]*>合う人</td>", html)) - (m[1].count("<table") if m else 0)
+    if visuals < MIN_VISUALS:
+        ng.append(f"本文の表・グラフが {visuals} つ（{MIN_VISUALS} つ以上にする）")
+    if "box-sizing:border-box" in html and "目安のイメージ" not in html:
+        ng.append("グラフに「目安のイメージ」の注意書きがない")
     names = [plain(p["display_name"]) for p in products if p["id"] in meta.get("affiliate_ids", [])]
     fit = len(re.findall(r"<td[^>]*>合う人</td>", html))
     unfit = len(re.findall(r"<td[^>]*>ほかのものが合う人</td>", html))
