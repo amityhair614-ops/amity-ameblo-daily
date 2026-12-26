@@ -6,7 +6,7 @@
 ## 作るもの
 - `inote/$DATE/article.txt`：1行目タイトル、2行目は空行、3行目から本文。文字だけ（HTML・Markdown・URLは使わない）
 - `inote/$DATE/meta.json`：`{"date","title","main_keyword","angle","affiliate_ids":[],"eyecatch":{"small","main":["1行目","2行目"],"band"},"table":{"head":[],"rows":[[]]}}`
-- `eyecatch.png` と `table.png`：`node scripts/make_inote_images.mjs $DATE` が作る。文字だけの画像。Read で開いて文字切れがないかを見る
+- `eyecatch.png` と `table.png`：`node scripts/make_inote_images.mjs $DATE` が作る。アイキャッチは**文字だけ・やわらかい感じ**（淡い背景、丸みのある細めの文字。2026-12-26 本人の指示）。帯・枠・イラスト・写真は入れない。main は1行12字くらいまでの、やさしい言葉にする。Read で開いて文字切れがないかを見る
 
 ## 順番（見本と同じ）
 1. `※この記事には広告（アフィリエイトリンク）が含まれます。`（商品があるときだけ）
