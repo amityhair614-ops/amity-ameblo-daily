@@ -58,6 +58,7 @@ details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
 <div class="card" id="descCard">
   <div class="title">検索に出る説明文</div>
   <div class="meta" id="desc"></div>
+  <div class="meta">ブラウザの投稿画面で、本文の下にある「All in One SEO」の「メタディスクリプション」に貼り付けてください。</div>
   <button id="copyDesc" class="sub">説明文をコピー</button>
   <div class="msg" id="msg3"></div>
 </div>

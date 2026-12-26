@@ -6,5 +6,15 @@
   "angle": "アメブロは前日から当日までの準備を順番に。WordPressはセットが崩れる失敗から入り、気づいた時間ごとの直し方",
   "affiliate_ids": [
     "lovechrome-pg-tsuki-premium"
-  ]
+  ],
+  "product_check": {
+    "lovechrome-pg-tsuki-premium": {
+      "date": "2026-12-26",
+      "urls": [
+        "https://lovechrome.jp/en/products/pg-tsukipremiumblack-box",
+        "https://www.cosme.com/products/detail.php?product_id=325282"
+      ],
+      "result": "形・とかし方・使うときの注意を確認。記事の内容に変更なし"
+    }
+  }
 }

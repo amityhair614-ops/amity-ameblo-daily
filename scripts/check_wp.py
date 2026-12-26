@@ -18,14 +18,31 @@ DESC = (80, 130)
 SAME_SENTENCE = 0.7      # アメブロの文とこれ以上似ていたら「同じ文」
 MAX_SAME = 3             # 同じ文はここまで
 WP_LINK = re.compile(r'<a href="https://tomooono\.com/\?p=(\d+)"[^>]*>(.*?)</a>', re.S)
+AI_FROM = "2026-12-28"    # この日の記事から AI検索向けの検査をする（rules/wordpress.md「AI検索で見つけてもらうために」）
 PAGES = {"5768", "5714"}  # 料金・予約のページ
 
 
-def build(body, has_product):
+def author_box(checked):
+    """書いた人と、商品の情報を確かめた日（LINE の枠のすぐ上に自動で入れる）"""
+    p = json.loads((cp.ROOT / "rules/profile.json").read_text(encoding="utf-8"))
+    pref = re.match(r".+?[都道府県].+?[市区町村]", p["store_info"]["address"])[0]
+    lines = ["この記事を書いた人", f"{p['salon_name']}の小野（{pref}の美容室）"]
+    if checked:
+        y, m, d = map(int, checked.split("-"))
+        lines.append(f"商品の情報は{y}年{m}月{d}日に確認しました。")
+    first = f'<p style="font-weight:bold;color:#406f61;">{lines[0]}</p>'
+    return ('<div style="margin:30px 0;padding:16px 18px;border:1px solid #dce7e3;border-radius:12px;font-size:14px;">'
+            + first + "".join(f"<p>{x}</p>" for x in lines[1:]) + "</div>\n")
+
+
+def build(body, has_product, checked=""):
     """見出しの飾りと空行は WordPress のテーマに任せる。本文は1文ごとに段落を分ける"""
     out = re.sub(r"<(h[23])\s[^>]*>", r"<\1>", body)
     out = re.sub(r"<p><br></p>\s*", "", out)
     out = space_lines.split_lines(out, "\n")
+    at = out.rfind("\n<div", 0, out.find("LINEにてご予約")) + 1
+    if at:
+        out = out[:at] + author_box(checked) + out[at:]
     if has_product:
         out = out.replace("<p>Amityの小野です。</p>", AD + "\n<p>Amityの小野です。</p>", 1)
     return out.strip() + "\n"
@@ -70,6 +87,17 @@ def check(date):
         ng.append("部品が足りないか順番が違う（クイズ→今回の記事の大事なポイント→h2→お客様からの質問→まとめ→クイズの答え→LINE→店舗→Instagram）")
     if c.tags.count("h2") != 1:
         ng.append("大見出し h2 は1つだけ")
+    h2 = cp.plain((re.search(r"<h2[^>]*>(.*?)</h2>", body, re.S) or ["", ""])[1])
+    if h2 and cp.plain(title) == h2:
+        ng.append("大見出し h2 がタイトルと同じ（WordPress はタイトルが上に出るので、答えや範囲が分かる別の言葉にする）")
+    if date >= AI_FROM:
+        words = [w.strip("？?") for w in meta.get("main_keyword", "").split()]
+        for name, s, need in (("タイトル", title, 2), ("大見出し h2", h2, 1), ("description", meta.get("description", ""), 1)):
+            if sum(w.lower() in s.lower() for w in words) < min(need, len(words)):
+                ng.append(f"{name}に main_keyword の言葉が足りない（{need} つ以上: {' '.join(words)}）")
+        asks = [h for h in re.findall(r"<h3[^>]*>(.*?)</h3>", body, re.S) if re.search(r"[？?]", h)]
+        if not asks:
+            ng.append("質問の形の見出し（〜は？）が1つもない（検索やAIに聞く言葉で1つ以上書く）")
     lead = re.search(r"今回の記事の大事なポイント</p>\s*<p[^>]*>(.*?)</p>", body, re.S)
     if lead and len(cp.plain(lead[1])) > cp.ANSWER_LEAD:
         ng.append(f"「今回の記事の大事なポイント」の結論が {len(cp.plain(lead[1]))} 字（{cp.ANSWER_LEAD} 字まで）")
@@ -138,7 +166,10 @@ def check(date):
     for r in published:
         if r["date"] < date and cp.similarity(r["title"], title) >= cp.TITLE_SIMILARITY_LIMIT:
             ng.append(f"タイトルが WordPress の公開済み {r['date']}「{r['title']}」と似すぎ")
-    (d / "article.html").write_text(build(body, bool(named)), encoding="utf-8")
+    pc = meta.get("product_check") or a_meta.get("product_check") or {}
+    days = [pc[k]["date"] for k in named if pc.get(k, {}).get("urls")]
+    checked = min(days) if named and len(days) == len(named) else ""   # 全部の商品を確かめた日だけ書く
+    (d / "article.html").write_text(build(body, bool(named), checked), encoding="utf-8")
     return ng, warn
 
 
