@@ -203,7 +203,7 @@ def main():
                  season=0 if t.get("first") else 1 if t.get("month") else 2)
         rows.append(t)
 
-    rows.sort(key=lambda t: (t["blocked"], not t["products"], t["tpen"] >= 3, bool(t["published"]), t["near"] >= NEAR_LIMIT and t["season"] == 2, t["tpen"], t["season"], t["same_as_last"], -t["perf"],
+    rows.sort(key=lambda t: (t["blocked"], not t["products"], t["tpen"] >= 3, "【優先】" not in t["worry"], bool(t["published"]), t["near"] >= NEAR_LIMIT and t["season"] == 2, t["tpen"], t["season"], t["same_as_last"], -t["perf"],
                              not t["products"], t["recent"], t["index"]))
     print(f"直近{RECENT}本のカテゴリ: " + "、".join(f"{c}{n}" for c, n in recent_count.most_common()))
     print(f"前回のカテゴリ: {last_category or 'なし'}　未使用テーマ: {len(rows)} 個")
@@ -215,7 +215,7 @@ def main():
         print("反応の良いカテゴリ: " + "、".join(f"{c}({v:g})" for c, v in perf.most_common(3)))
     print()
     for n, t in enumerate(rows[:limit], 1):
-        notes = []
+        notes = ["本人が指定したテーマ（書ける日は先に選ぶ）"] if "【優先】" in t["worry"] else []
         if t["tpen"] >= 3:
             notes.append(f"型「{t['type']}」は今回は不可（前回と同じか、悩み解決が多い）")
         if t["blocked"]:
