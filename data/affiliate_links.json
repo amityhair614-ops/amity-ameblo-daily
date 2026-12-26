@@ -320,6 +320,7 @@
         "ダメージ"
       ],
       "facts": [
+        "LOA THE OIL CARE（ピンクのボトル・乾かす前のケア用）とは別の商品。こちらは透明のボトルで、乾いた髪の仕上げ用（2026-12-26 本人の確認）",
         "髪にも手元・ボディにも使えるマルチオイル。香りが長く続くのが特徴とされる",
         "スタイリング向けで、濡れ感を出したいときに向くやや重めのテクスチャー",
         "適量を手のひらによくのばしてから毛先から少しずつなじませる",
@@ -335,15 +336,17 @@
       ],
       "not_claims": [
         "ダメージを補修・改善するわけではない",
-        "つければ形が決まるわけではない（カットや乾かし方と合わせる）"
+        "つければ形が決まるわけではない（カットや乾かし方と合わせる）",
+        "もう片方の特徴・使い方を混ぜて書かない。「LOAのオイル」とだけ書かず、どちらか分かるように書く"
       ],
-      "source": "https://www.cosme.net/variations/1162337/ ／ https://maquia.hpplus.jp/blog/ts_maquia/122031/ ／ https://www.rakuten.co.jp/loa-official/",
+      "source": "https://www.cosme.net/variations/1162337/ ／ https://maquia.hpplus.jp/blog/ts_maquia/122031/ ／ https://www.rakuten.co.jp/loa-official/ ／ https://store.album-hair.com/blogs/article/loa-the-oil ／ https://meeco.mistore.jp/contents/magazine/column/20260807_02.html",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する香り"
       ],
       "used_by_owner": true,
-      "owner_note": ""
+      "owner_note": "",
+      "checked_at": "2026-12-26"
     },
     {
       "id": "loa-care-oil",
@@ -356,6 +359,7 @@
         "ダメージ"
       ],
       "facts": [
+        "LOA THE OIL（透明のボトル・仕上げ用）とは別の商品。こちらはピンクのボトルで、乾かす前のケア用（2026-12-26 本人の確認）",
         "LOA THE OIL のケア版。洗い流さないトリートメント（アウトバス）",
         "タオルドライの直後から使える。ドライヤーやアイロンの前のケア向け",
         "LOA THE OIL より軽めのテクスチャー",
@@ -370,15 +374,17 @@
       ],
       "not_claims": [
         "傷んだ髪が元に戻るわけではない",
-        "つければ形が決まるわけではない"
+        "つければ形が決まるわけではない",
+        "もう片方の特徴・使い方を混ぜて書かない。「LOAのオイル」とだけ書かず、どちらか分かるように書く"
       ],
-      "source": "https://www.rakuten.co.jp/loa-official/（公式ショップ） ／ https://maquia.hpplus.jp/blog/ts_maquia/122031/",
+      "source": "https://www.rakuten.co.jp/loa-official/（公式ショップ） ／ https://maquia.hpplus.jp/blog/ts_maquia/122031/ ／ https://store.album-hair.com/blogs/article/loa-the-oil ／ https://meeco.mistore.jp/contents/magazine/column/20260807_02.html",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する容量（30ml・100ml）と香り"
       ],
       "used_by_owner": true,
-      "owner_note": ""
+      "owner_note": "",
+      "checked_at": "2026-12-26"
     },
     {
       "id": "loa-emulsion",
