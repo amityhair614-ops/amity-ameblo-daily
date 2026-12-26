@@ -40,6 +40,7 @@ AGE = re.compile(r"[0-9０-９]+\s*代|年齢を重ね|年齢とともに|加齢
 TITLE_SIMILARITY_LIMIT = 0.5
 QA_HEAD = "お客様からの質問"      # 2026-12-27 の記事から。それより前は「よくある質問」
 QA_HEAD_FROM = "2026-12-27"
+PRODUCT_CHECK_FROM = "2026-12-28"  # この日の記事から商品の情報を調べた記録が必要（2026-12-26 本人の指示）
 SPACE_FROM = "2026-12-27"         # この日の記事から1文ごとに1行あける（2026-12-26 本人の指示）
 # 記事の型と主な解決策（rules/article_types.md）
 ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "美容師のNG集", "季節・行事", "美容室の使い方"]
@@ -561,6 +562,17 @@ def check(date):
             ng.append("商品が入っていない（1記事1商品以上。合う登録商品がないときは meta.json に no_product_reason を書く）")
     if len(named) > MAX_PRODUCTS:
         ng.append(f"商品が {len(named)} 個（{MAX_PRODUCTS} 商品まで。基本は1商品）")
+    # 書く日に商品の情報を調べた記録（rules/article_types.md「7.」）
+    if date >= PRODUCT_CHECK_FROM:
+        for pid in named:
+            c = (meta.get("product_check") or {}).get(pid) or {}
+            if c.get("date") != date or not c.get("result"):
+                ng.append(f"商品「{pid}」の情報を今日調べた記録がない（meta.json の product_check。rules/article_types.md「7.」）")
+            elif not c.get("urls"):
+                if "確認できず" in c["result"]:
+                    warn.append(f"商品「{pid}」の最新情報を確認できていない（登録済みの facts だけで書き、報告で伝える）")
+                else:
+                    ng.append(f"商品「{pid}」の product_check に見たページの urls がない")
     # 商品のローテーション（rules/article_types.md「6.」）。同じ商品（group）は直近3本で使わない
     by_id = {item["id"]: item for item in products}
     group = {pid: by_id[pid].get("group", pid) for pid in by_id}

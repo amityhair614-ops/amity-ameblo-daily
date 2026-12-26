@@ -30,5 +30,21 @@
     "リケラエマルジョン 向いている髪",
     "乳液 トリートメント 比較",
     "ヘアオイル べたつく 代わり"
-  ]
+  ],
+  "product_check": {
+    "rekera-emulsion-amazon": {
+      "date": "2026-12-26",
+      "urls": [
+        "https://www.ashitaka-shop.com/c/ALL/rekera/LS-036"
+      ],
+      "result": "香りの系統とお風呂の中での使い方を確認。香りの説明を直した"
+    },
+    "loa-emulsion": {
+      "date": "2026-12-26",
+      "urls": [
+        "https://prtimes.jp/main/html/rd/p/000000010.000118456.html"
+      ],
+      "result": "香り9種類・使う量の目安を確認"
+    }
+  }
 }

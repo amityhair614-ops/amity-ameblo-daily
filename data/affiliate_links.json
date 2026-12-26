@@ -1,5 +1,5 @@
 {
-  "_説明": "参考記事などで商品名とリンク先を確認できたものだけ登録する。記事には display_name だけを書き、url は HTML に入れない（本人が投稿時に Ameba Pick でリンクを設定する）。価格は書かない。url は参考記事にあった Ameba Pick のリンク（aid）の記録。name は Ameba Pick に表示された商品名そのまま、display_name は記事中で使う短い名前（name から販促文を除いたもの）。facts は参考記事に書かれていた内容だけ。（2026-10-30 追記）url が空の商品は Ameba Pick のリンクが未確認のもの。記事には display_name だけを書くので記事作成には使ってよい。to_confirm に本人の確認待ちの項目を書く。（2026-12-25 追記）used_by_owner は本人が「使っている」と答えた商品（2026-12-25 に当時の登録商品すべて）。owner_note は本人の感想の言葉（良さを選ぶ参考。使っていることは記事に書かない）。off_months は時期が合わないのですすめない月。",
+  "_説明": "参考記事などで商品名とリンク先を確認できたものだけ登録する。記事には display_name だけを書き、url は HTML に入れない（本人が投稿時に Ameba Pick でリンクを設定する）。価格は書かない。url は参考記事にあった Ameba Pick のリンク（aid）の記録。name は Ameba Pick に表示された商品名そのまま、display_name は記事中で使う短い名前（name から販促文を除いたもの）。facts は参考記事に書かれていた内容だけ。（2026-10-30 追記）url が空の商品は Ameba Pick のリンクが未確認のもの。記事には display_name だけを書くので記事作成には使ってよい。to_confirm に本人の確認待ちの項目を書く。（2026-12-25 追記）used_by_owner は本人が「使っている」と答えた商品（2026-12-25 に当時の登録商品すべて）。owner_note は本人の感想の言葉（良さを選ぶ参考。使っていることは記事に書かない）。off_months は時期が合わないのですすめない月。（2026-12-26 追記）checked_at は商品の情報を最後に調べた日、official は公式サイトの URL。記事を書く日に調べ直して更新する（rules/article_types.md「7.」）。",
   "links": [
     {
       "id": "rekera-emulsion-amazon",
@@ -14,7 +14,10 @@
       "facts": [
         "乳液タイプのトリートメント（洗い流さない）",
         "シャンプー後、タオルドライした髪に適量をつけ、中間から毛先へなじませてからドライヤー",
-        "ベタベタするのが苦手な方は少量から"
+        "ベタベタするのが苦手な方は少量から",
+        "フルーツと花の香り（フルーティフローラル系）。感じ方には個人差があり、好みが分かれる",
+        "お風呂の中で使って流す使い方もできる（シャンプー後に水気を切り、毛先中心になじませて流す）",
+        "2026年5月ごろにパッケージが新しくなった（中身と量は変わらないという販売店の案内）"
       ],
       "fits": [
         "毛先のパサつき",
@@ -24,11 +27,14 @@
         "ロングヘアをキレイに保ちたい"
       ],
       "not_claims": [
-        "使っても髪が早く伸びるわけではない"
+        "使っても髪が早く伸びるわけではない",
+        "無香料ではない",
+        "傷んだ髪が元に戻るわけではない"
       ],
-      "source": "https://ameblo.jp/amityhair/entry-12981324517.html",
+      "source": "https://ameblo.jp/amityhair/entry-12981324517.html ／ https://www.ashitaka-shop.com/c/ALL/rekera/LS-036 ／ https://lic-lic.co.jp/haircare-labo/rekera-emulsion/",
       "used_by_owner": true,
-      "owner_note": "家で使っている。乾燥・パサつきが気になる人、カラーで傷んだ髪の人、オイルが苦手な人にすすめている（2026-12-25 本人回答）"
+      "owner_note": "家で使っている。乾燥・パサつきが気になる人、カラーで傷んだ髪の人、オイルが苦手な人にすすめている（2026-12-25 本人回答）",
+      "checked_at": "2026-12-26"
     },
     {
       "id": "careness-scalp-mist-rakuten",
@@ -388,7 +394,10 @@
         "パフュームエマルジョン（乳液タイプ）。お風呂の中でも外でも使える",
         "容量100g。発売元は JadeJapan",
         "LOA THE OIL とのセットでも売られている",
-        "量・使い方は商品の説明に従う"
+        "量・使い方は商品の説明に従う",
+        "香りは9種類から選べる",
+        "タオルドライした髪の中間から毛先になじませ、とかしてから乾かす。目安はショート1〜2・ミディアム2〜3・ロング3〜4プッシュ",
+        "お風呂の中ではシャンプー後に水気を切り、中間から毛先になじませてよくすすぐ"
       ],
       "facts_level": "公式サイト・公式ショップ・販売ページで確認（2026-11-27）。書けるのは facts の範囲だけ",
       "fits": [
@@ -400,13 +409,13 @@
         "傷んだ髪が元に戻るわけではない",
         "くせ毛がまっすぐになるわけではない"
       ],
-      "source": "https://www.cosme.net/variations/1248075/ ／ https://www.rakuten.co.jp/loa-official/",
+      "source": "https://www.cosme.net/variations/1248075/ ／ https://www.rakuten.co.jp/loa-official/ ／ https://prtimes.jp/main/html/rd/p/000000010.000118456.html",
       "to_confirm": [
-        "Ameba Pick に表示される商品名と販売先・リンク",
-        "お風呂の中で使うときの手順（流すか）"
+        "Ameba Pick に表示される商品名と販売先・リンク"
       ],
       "used_by_owner": true,
-      "owner_note": ""
+      "owner_note": "",
+      "checked_at": "2026-12-26"
     },
     {
       "id": "loa-uv-care-spray",
@@ -965,7 +974,11 @@
       "facts": [
         "ラブクロムのツキ型のコーム（PG シリーズ）",
         "日本の伝統的なくしの形（ツキ）",
-        "量・使い方は商品の説明に従う"
+        "量・使い方は商品の説明に従う",
+        "前髪や分け目を整える「取分け刃」が付いた小さめの形",
+        "毛先10cmくらいを内側からとかし、毛先が整ってから根元から全体をとかす",
+        "カラー剤・白髪染め・パーマ剤と一緒に使わない（表面の加工がいたむ原因になる）",
+        "貴金属でアレルギーが出たことがある人は使わない"
       ],
       "facts_level": "公式サイト・公式ショップ・販売ページで確認（2026-11-27）。書けるのは facts の範囲だけ",
       "fits": [
@@ -975,14 +988,16 @@
       "not_claims": [
         "コームで傷みが治るわけではない"
       ],
-      "source": "https://maquia.hpplus.jp/cosme/179029/ ／ https://lovechrome.jp/",
+      "source": "https://maquia.hpplus.jp/cosme/179029/ ／ https://lovechrome.jp/ ／ https://www.cosme.com/products/detail.php?product_id=325282",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "K24GP との違い（比べるなら公式ページで）",
         "偽物が出回っているので、Ameba Pick の販売先が正規か"
       ],
       "used_by_owner": true,
-      "owner_note": "家で使っている。普通のコームより引っかかりにくく、ツヤが出やすいと感じている（2026-12-25 本人回答）"
+      "owner_note": "家で使っている。普通のコームより引っかかりにくく、ツヤが出やすいと感じている（2026-12-25 本人回答）",
+      "official": "https://lovechrome.jp/",
+      "checked_at": "2026-12-26"
     },
     {
       "id": "lovechrome-k24gp-tsuki-gold",
@@ -1377,7 +1392,9 @@
         "Ameba Pick に表示される商品名と販売先・リンク",
         "シャンプーとトリートメントのどちらか、両方か"
       ],
-      "owner_note": "2026-12-26 本人が「すすめるアイテムにプラスして」と指定"
+      "owner_note": "2026-12-26 本人が「すすめるアイテムにプラスして」と指定",
+      "official": "https://shop.kaminidoramawo.jp/",
+      "checked_at": "2026-12-26"
     },
     {
       "id": "spicare-v3-foundation",
@@ -1412,7 +1429,8 @@
         "本人がすすめたい種類（エキサイティング・シャイニング・ブリリアント・インテリジェント）",
         "Ameba Pick に表示される商品名と販売先・リンク"
       ],
-      "owner_note": "2026-12-26 本人が「すすめるアイテムにプラスして」と指定"
+      "owner_note": "2026-12-26 本人が「すすめるアイテムにプラスして」と指定",
+      "checked_at": "2026-12-26"
     },
     {
       "id": "careness-jewel-shampoo-treatment",
@@ -1447,7 +1465,9 @@
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク"
       ],
-      "owner_note": "2026-12-26 本人が「すすめるアイテムにプラスして」と指定"
+      "owner_note": "2026-12-26 本人が「すすめるアイテムにプラスして」と指定",
+      "official": "https://onlineshop.careness.co.jp/jewel/",
+      "checked_at": "2026-12-26"
     }
   ]
 }
