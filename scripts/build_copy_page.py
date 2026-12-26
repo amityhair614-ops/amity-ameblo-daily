@@ -2,9 +2,10 @@
 """iPhone からコピーするためのページ copy/index.html を作る。
 
 使い方: python3 scripts/build_copy_page.py
-posts/（アメブロ）と wp/（WordPress版）の新しい順に最大7本ずつ載せる。1本目が最新。
+posts/（アメブロ）・wp/（WordPress版）・inote/（美容アイテムnote）の新しい順に最大7本ずつ載せる。1本目が最新。
 """
 import base64
+import html
 import json
 from pathlib import Path
 
@@ -31,7 +32,7 @@ h1 {{ font-size:18px; margin:4px 0 12px; }}
 select {{ width:100%; font-size:16px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); }}
 .card {{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px; }}
 .title {{ font-weight:700; font-size:16px; line-height:1.5; }}
-.tabs {{ display:flex; gap:8px; margin-bottom:12px; }} .tabs button {{ margin:0; background:transparent; color:var(--accent); border:1px solid var(--accent); }} .tabs button[aria-pressed="true"] {{ background:var(--accent); color:var(--accent-text); }}
+.tabs {{ display:flex; gap:8px; margin-bottom:12px; }} .tabs button {{ margin:0; padding:14px 4px; font-size:15px; background:transparent; color:var(--accent); border:1px solid var(--accent); }} .tabs button[aria-pressed="true"] {{ background:var(--accent); color:var(--accent-text); }}
 [hidden] {{ display:none !important; }}
 .meta {{ color:var(--sub); font-size:13px; margin-top:4px; }}
 button {{ width:100%; font-size:17px; font-weight:700; padding:14px; margin-top:10px; border:0; border-radius:12px; background:var(--accent); color:var(--accent-text); }}
@@ -44,8 +45,8 @@ textarea {{ width:100%; height:120px; font-size:12px; margin-top:10px; border:1p
 details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
 </style>
 <main>
-<h1>アメブロ・WordPress 記事コピー</h1>
-<div class="tabs"><button id="tabA">アメブロ</button><button id="tabW">WordPress</button></div>
+<h1>アメブロ・WordPress・美容note 記事コピー</h1>
+<div class="tabs"><button id="tabA">アメブロ</button><button id="tabW">WordPress</button><button id="tabN">美容note</button></div>
 <select id="pick"></select>
 <div class="card">
   <div class="title" id="t"></div>
@@ -66,6 +67,7 @@ details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
   <div class="title" id="eyeT"></div>
   <div class="meta" id="eyeM"></div>
   <img id="img" alt="アイキャッチ画像">
+  <img id="img2" alt="記事の中に入れる表の画像">
   <button id="copyPrompt" class="sub">画像AI用の指示文をコピー</button>
   <div class="msg" id="msg2"></div>
 </div>
@@ -78,15 +80,17 @@ details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
 const ALL = {posts}; let POSTS = [], KIND = 'a';
 const $ = id => document.getElementById(id);
 const TEXT = {{ a: ['題名の下に入れる画像', '画像を長押し →「写真に保存」。アメブロの編集画面で、題名のすぐ下に入れてください。', 'アメブロの「HTML表示」に切り替えてから貼り付けてください。'],
-  w: ['', '', 'WordPressの「カスタムHTML」か「テキスト」の画面に貼り付けてください。商品のリンクは投稿時に入れてください。'] }};
+  w: ['', '', 'WordPressの「カスタムHTML」か「テキスト」の画面に貼り付けてください。商品のリンクは投稿時に入れてください。'],
+  n: ['noteに入れる画像（アイキャッチと表）', '画像を長押し →「写真に保存」。1枚目は記事のいちばん上、2枚目は「ここに比べる表の画像」の所に入れてください。', '「ここに〜」の所をリンクや画像に置きかえて、目印の文字は消してください。■ と【 】の行は note の「見出し」にします。Amazonのリンクを使わないときは、最後のAmazonの行を消してください。'] }};
+const body = () => KIND === 'n' ? '本文' : '本文HTML';
 function tab(k) {{
   KIND = k; POSTS = ALL.filter(p => p.kind === k); $('pick').textContent = '';
   POSTS.forEach((p, i) => {{ const o = document.createElement('option'); o.value = i; o.textContent = p.date + (i === 0 ? '（最新）' : '') + '　' + p.title; $('pick').appendChild(o); }});
-  $('tabA').setAttribute('aria-pressed', k === 'a'); $('tabW').setAttribute('aria-pressed', k === 'w');
+  $('tabA').setAttribute('aria-pressed', k === 'a'); $('tabW').setAttribute('aria-pressed', k === 'w'); $('tabN').setAttribute('aria-pressed', k === 'n'); $('copyHtml').textContent = body() + 'をコピー'; $('copyPrompt').hidden = k === 'n';
   [$('eyeT').textContent, $('eyeM').textContent, $('hint').textContent] = TEXT[k];
   if (POSTS.length) show(0); else $('t').textContent = 'まだ記事がありません';
 }}
-function show(i) {{ const p = POSTS[i]; $('t').textContent = p.title; $('m').textContent = p.date + '・' + p.theme; $('src').value = p.html; $('pv').innerHTML = p.html; $('msg').textContent = $('msg2').textContent = $('msg3').textContent = ''; $('descCard').hidden = !p.desc; $('desc').textContent = p.desc; $('eye').hidden = !p.image; if (p.image) $('img').src = p.image; }}
+function show(i) {{ const p = POSTS[i]; $('t').textContent = p.title; $('m').textContent = p.date + '・' + p.theme; $('src').value = p.html; $('pv').innerHTML = p.preview || p.html; $('img2').hidden = !p.image2; if (p.image2) $('img2').src = p.image2; $('msg').textContent = $('msg2').textContent = $('msg3').textContent = ''; $('descCard').hidden = !p.desc; $('desc').textContent = p.desc; $('eye').hidden = !p.image; if (p.image) $('img').src = p.image; }}
 async function copy(text, label) {{
   try {{ await navigator.clipboard.writeText(text); $('msg').textContent = label + 'をコピーしました'; return; }} catch (e) {{}}
   const ta = $('src'); const keep = ta.value; ta.value = text; ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
@@ -96,11 +100,11 @@ async function copy(text, label) {{
   if (!ok) {{ ta.focus(); ta.select(); }}
 }}
 $('pick').onchange = e => show(+e.target.value);
-$('copyHtml').onclick = () => copy(POSTS[+$('pick').value].html, '本文HTML');
+$('copyHtml').onclick = () => copy(POSTS[+$('pick').value].html, body());
 $('copyTitle').onclick = () => copy(POSTS[+$('pick').value].title, 'タイトル');
 $('copyPrompt').onclick = async () => {{ await copy(POSTS[+$('pick').value].prompt, '指示文'); $('msg2').textContent = $('msg').textContent; }};
 $('copyDesc').onclick = async () => {{ await copy(POSTS[+$('pick').value].desc, '説明文'); $('msg3').textContent = $('msg').textContent; }};
-$('tabA').onclick = () => tab('a'); $('tabW').onclick = () => tab('w');
+$('tabA').onclick = () => tab('a'); $('tabW').onclick = () => tab('w'); $('tabN').onclick = () => tab('n');
 tab('a');
 </script>
 """
@@ -124,8 +128,27 @@ def load(folder, kind):
     return posts
 
 
+def load_inote():
+    """美容アイテムnote（文字だけの本文と画像2枚。rules/item_note.md）"""
+    def png(p):
+        return "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode() if p.exists() else ""
+    posts, base = [], ROOT / "inote"
+    for d in sorted(base.iterdir(), reverse=True) if base.exists() else []:
+        a, m = d / "article.txt", d / "meta.json"
+        if a.exists() and m.exists():
+            meta = json.loads(m.read_text(encoding="utf-8"))
+            text = a.read_text(encoding="utf-8").strip().partition("\n")[2].strip()
+            show = len(posts) < IMAGE_KEEP
+            posts.append({"kind": "n", "desc": "", "prompt": "", "date": meta["date"], "title": meta["title"], "theme": meta.get("angle", ""),
+                          "image": png(d / "eyecatch.png") if show else "", "image2": png(d / "table.png") if show else "",
+                          "html": text, "preview": html.escape(text).replace("\n", "<br>")})
+        if len(posts) == KEEP:
+            break
+    return posts
+
+
 def main():
-    posts = load("posts", "a") + load("wp", "w")
+    posts = load("posts", "a") + load("wp", "w") + load_inote()
     data = json.dumps(posts, ensure_ascii=False).replace("</", "<\\/")
     out = ROOT / "copy/index.html"
     out.parent.mkdir(exist_ok=True)
