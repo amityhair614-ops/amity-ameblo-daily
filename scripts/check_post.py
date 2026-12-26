@@ -40,6 +40,7 @@ AGE = re.compile(r"[0-9０-９]+\s*代|年齢を重ね|年齢とともに|加齢
 TITLE_SIMILARITY_LIMIT = 0.5
 QA_HEAD = "お客様からの質問"      # 2026-12-27 の記事から。それより前は「よくある質問」
 QA_HEAD_FROM = "2026-12-27"
+AI_FROM = "2026-12-28"             # この日の記事から AI検索向けの検査をする（rules/ai_affiliate.md「7.」）
 PRODUCT_CHECK_FROM = "2026-12-28"  # この日の記事から商品の情報を調べた記録が必要（2026-12-26 本人の指示）
 SPACE_FROM = "2026-12-27"         # この日の記事から1文ごとに1行あける（2026-12-26 本人の指示）
 # 記事の型と主な解決策（rules/article_types.md）
@@ -412,6 +413,19 @@ def new_format(date, meta, html, products):
         if lead and len(plain(lead[1])) > ANSWER_LEAD:
             ng.append(f"「今回の記事の大事なポイント」の結論が {len(plain(lead[1]))} 字（{ANSWER_LEAD} 字までの1文にする）")
         body = body.replace(plain(m[0]), "", 1)
+    if date >= AI_FROM:
+        words = [w.strip("？?").lower() for w in meta.get("main_keyword", "").split()]
+        has = lambda s: sum(w in s.lower() for w in words)
+        quiz = re.search(r"早速クイズです。</span></div><p[^>]*>(.*?)</p>", html, re.S)
+        lead = re.search(r"<p[^>]*>(.*?)</p>", m[1], re.S) if m else None
+        for name, s, need in (("タイトル", meta.get("title", ""), 2), ("クイズの問い", plain(quiz[1]) if quiz else "", 1),
+                              ("「今回の記事の大事なポイント」の結論", plain(lead[1]) if lead else "", 1)):
+            if has(s) < min(need, len(words)):
+                ng.append(f"{name}に main_keyword の言葉が足りない（{need} つ以上: {' '.join(words)}）")
+        if not re.search(r"<h3[^>]*>[^<]*[？?][^<]*</h3>", html):
+            ng.append("質問の形の見出し（〜は？）が1つもない（検索やAIに聞く言葉で1つ以上書く）")
+        if "この記事を書いた人" not in html:
+            ng.append("「この記事を書いた人」がない（python3 scripts/space_lines.py 日付 で入る）")
     q, a, matome = html.find("早速クイズです。"), html.find("クイズの答え</span>"), html.find(">まとめ")
     if q >= 0 and not (0 < matome < a < html.find("LINEにてご予約")):
         ng.append("「クイズの答え」が記事の最後（まとめのあと・LINE の前）にない")
