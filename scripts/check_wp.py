@@ -22,12 +22,11 @@ AI_FROM = "2026-12-28"    # この日の記事から AI検索向けの検査を�
 PAGES = {"5768", "5714"}  # 料金・予約のページ
 
 
-def build(body, has_product, checked=""):
+def build(body, has_product):
     """見出しの飾りと空行は WordPress のテーマに任せる。本文は1文ごとに段落を分ける"""
     out = re.sub(r"<(h[23])\s[^>]*>", r"<\1>", body)
     out = re.sub(r"<p><br></p>\s*", "", out)
     out = space_lines.split_lines(out, "\n")
-    out = space_lines.add_author(out, checked)
     if has_product:
         out = out.replace("<p>Amityの小野です。</p>", AD + "\n<p>Amityの小野です。</p>", 1)
     return out.strip() + "\n"
@@ -151,9 +150,7 @@ def check(date):
     for r in published:
         if r["date"] < date and cp.similarity(r["title"], title) >= cp.TITLE_SIMILARITY_LIMIT:
             ng.append(f"タイトルが WordPress の公開済み {r['date']}「{r['title']}」と似すぎ")
-    pc = meta.get("product_check") or a_meta.get("product_check") or {}
-    checked = space_lines.checked_day(pc, named)
-    (d / "article.html").write_text(build(body, bool(named), checked), encoding="utf-8")
+    (d / "article.html").write_text(build(body, bool(named)), encoding="utf-8")
     return ng, warn
 
 

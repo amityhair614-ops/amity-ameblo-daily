@@ -424,8 +424,6 @@ def new_format(date, meta, html, products):
                 ng.append(f"{name}に main_keyword の言葉が足りない（{need} つ以上: {' '.join(words)}）")
         if not re.search(r"<h3[^>]*>[^<]*[？?][^<]*</h3>", html):
             ng.append("質問の形の見出し（〜は？）が1つもない（検索やAIに聞く言葉で1つ以上書く）")
-        if "この記事を書いた人" not in html:
-            ng.append("「この記事を書いた人」がない（python3 scripts/space_lines.py 日付 で入る）")
     q, a, matome = html.find("早速クイズです。"), html.find("クイズの答え</span>"), html.find(">まとめ")
     if q >= 0 and not (0 < matome < a < html.find("LINEにてご予約")):
         ng.append("「クイズの答え」が記事の最後（まとめのあと・LINE の前）にない")
