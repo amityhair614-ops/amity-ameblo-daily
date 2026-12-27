@@ -22,6 +22,19 @@ NEAR_LIMIT = 0.35  # 過去記事と言葉の重なりがこれ以上なら「�
 BUY_TYPES = {"選び方・比較", "商品の使い方", "季節・行事"}  # 季節・行事は季節のおすすめアイテム記事
 PROBLEM_LIMIT = 3  # 直近7本の「悩み解決」の上限
 SEASON_GAP = 10    # 時期に合う商品を優先して出すのは、この本数あけてから
+TOPIC_GAP = 3      # 話題のかたまり（TOPICS）が直近3本と同じテーマは後ろに回す（2026-12-28 本人の指示）
+QUESTION_TYPE = "素朴な疑問"
+# 話題のかたまり。カテゴリが違っても、この言葉が同じなら読む人には似た話に見える
+TOPICS = {
+    "乾かす": r"乾か|ドライヤー|自然乾燥|タオルドライ|冷風",
+    "オイル・乳液・トリートメント": r"オイル|エマルジョン|乳液|トリートメント(?!.*シャンプー)|洗い流さない|クロノロジスト|No\.6",
+    "シャンプー・洗い方": r"シャンプー(?!ブラシ)|洗い方|湯シャン|予洗い",
+    "頭皮": r"頭皮|スカルプ",
+    "白髪・カラー": r"白髪|カラー|退色",
+    "くせ・アイロン": r"くせ毛|うねり|うねる|縮毛|アイロン|パーマ",
+    "乾燥・傷み": r"パサ|枝毛|切れ毛|静電気|ツヤ|傷",
+    "ボブ": r"ボブ", "ショート": r"ショート", "前髪": r"前髪", "まとめ髪": r"まとめ髪|結ぶ|結んだ",
+}
 PRODUCT_GAP = 3    # 同じ商品（group）は直近3本で使ったら使わない（rules/article_types.md「6.」）
 
 
@@ -37,13 +50,20 @@ def overlap(theme, past, core=""):
     return max(score, 0.5) if core and core in past else score
 
 
+def topics(keyword, title=""):
+    """メインキーワードから話題のかたまりを出す（キーワードで分からないときだけタイトルも見る）"""
+    found = {n for n, rx in TOPICS.items() if re.search(rx, keyword)}
+    return found or {n for n, rx in TOPICS.items() if re.search(rx, title)}
+
+
 def load_pool():
     pool = []
     for line in (ROOT / "data/theme_pool.md").read_text(encoding="utf-8").splitlines():
         parts = [p.strip() for p in line.split("｜")]
-        if len(parts) in (3, 4) and all(parts) and not line.startswith("#"):
+        if len(parts) in (3, 4, 5) and all(parts) and not line.startswith(("#", "1行1", "5つ目")):
             pool.append({"category": parts[0], "main_keyword": parts[1], "worry": parts[2],
-                         "type": parts[3] if len(parts) == 4 else "悩み解決"})
+                         "type": parts[3] if len(parts) > 3 else "悩み解決",
+                         "season_products": parts[4].split(";") if len(parts) == 5 else []})
     return pool
 
 
@@ -161,6 +181,9 @@ def type_penalty(t, types, last_type):
         return 3
     if t in BUY_TYPES and sum(x in BUY_TYPES for x in types) < 2:
         return 0
+    # 素朴な疑問 と 商品の記事を交互に（2026-12-28 本人の指示）
+    if t == QUESTION_TYPE or (t in BUY_TYPES and last_type == QUESTION_TYPE):
+        return 0
     return 1
 
 
@@ -195,7 +218,8 @@ def main():
                    key=lambda x: x[0], default=(0.0, None))
         products = rank_products(t.get("season_products") or
                                  [l["id"] for l in links if t["category"] in l.get("category", [])], links, group, ago, in_season, months_ahead(today))
-        t.update(index=i, published=published_same(t["main_keyword"], published), near=near[0], near_title=near[1]["title"] if near[1] else "",
+        same_topic = {x: r for r in history[-TOPIC_GAP:] for x in topics(r["main_keyword"], r["title"]) & topics(t["main_keyword"])}
+        t.update(index=i, same_topic=same_topic, published=published_same(t["main_keyword"], published), near=near[0], near_title=near[1]["title"] if near[1] else "",
                  blocked=recent_count[t["category"]] >= SAME_CATEGORY_LIMIT,
                  same_as_last=t["category"] == last_category, perf=perf[t["category"]],
                  recent=recent_count[t["category"]], products=products,
@@ -203,7 +227,7 @@ def main():
                  season=0 if t.get("first") else 1 if t.get("month") else 2)
         rows.append(t)
 
-    rows.sort(key=lambda t: (t["blocked"], not t["products"], t["tpen"] >= 3, "【優先】" not in t["worry"], bool(t["published"]), t["near"] >= NEAR_LIMIT and t["season"] == 2, t["tpen"], t["season"], t["same_as_last"], -t["perf"],
+    rows.sort(key=lambda t: (t["blocked"], not t["products"], t["tpen"] >= 3, bool(t["same_topic"]), "【優先】" not in t["worry"], bool(t["published"]), t["near"] >= NEAR_LIMIT and t["season"] == 2, t["tpen"], t["season"], t["same_as_last"], -t["perf"],
                              not t["products"], t["recent"], t["index"]))
     print(f"直近{RECENT}本のカテゴリ: " + "、".join(f"{c}{n}" for c, n in recent_count.most_common()))
     print(f"前回のカテゴリ: {last_category or 'なし'}　未使用テーマ: {len(rows)} 個")
@@ -225,6 +249,8 @@ def main():
             notes.append(f"公開済み {len(t['published'])} 本（{p['date']}「{p['title']}」）→ 原則使わない")
         if t["near"] >= NEAR_LIMIT:
             notes.append(f"過去記事に近い（{t['near']:.2f}「{t['near_title']}」）→ 対象か切り口を変える")
+        for x, r in t["same_topic"].items():
+            notes.append(f"話題「{x}」が {r['date']} の記事と同じ → 今回は選ばない")
         if t["same_as_last"]:
             notes.append("前回と同じカテゴリ")
         if t.get("season_products") and not t["products"]:

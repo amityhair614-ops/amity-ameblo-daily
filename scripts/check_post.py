@@ -12,6 +12,7 @@ from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
+import pick_theme
 import space_lines
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,7 +45,7 @@ AI_FROM = "2026-12-28"             # この日の記事から AI検索向けの�
 PRODUCT_CHECK_FROM = "2026-12-28"  # この日の記事から商品の情報を調べた記録が必要（2026-12-26 本人の指示）
 SPACE_FROM = "2026-12-27"         # この日の記事から1文ごとに1行あける（2026-12-26 本人の指示）
 # 記事の型と主な解決策（rules/article_types.md）
-ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "美容師のNG集", "季節・行事", "美容室の使い方"]
+ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "美容師のNG集", "季節・行事", "美容室の使い方", "素朴な疑問"]
 BUY_TYPES = {"選び方・比較", "商品の使い方", "季節・行事"}  # 季節・行事は季節のおすすめアイテム記事
 MAIN_FIXES = ["乾かし方", "カット", "アイテム選び", "アイテムの使い方", "洗い方", "スタイリング", "毎日の習慣",
               "美容室での相談", "季節の対策"]
@@ -361,6 +362,12 @@ def variety(date, meta, html):
         ng.append(f"meta.json の main_fix が「{fix}」（{'・'.join(MAIN_FIXES)} のどれか）")
     if a_type and recent and recent[0][1].get("article_type") == a_type:
         ng.append(f"article_type「{a_type}」が前の記事（{recent[0][0]}）と同じ（前の日と同じ型にしない）")
+    # 話題のかたまりが直近2本と同じなら似た話に見える（2026-12-28 本人の指示。rules/article_types.md「1.」）
+    if date >= "2026-12-29":
+        for d, m, _ in recent[:2]:
+            same = pick_theme.topics(meta.get("main_keyword", "")) & pick_theme.topics(m.get("main_keyword", ""), m.get("title", ""))
+            if same:
+                ng.append(f"話題「{'・'.join(sorted(same))}」が {d} の記事と同じ（別の話題のテーマを選ぶ）")
     # article_type を書くようになった 2026-11-28 以降の記事だけ数える
     types = [m["article_type"] for _, m, _ in recent[:6] if m.get("article_type")] + [a_type]
     if types.count("悩み解決") > MAX_PROBLEM_TYPE_IN_7:
