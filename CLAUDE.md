@@ -15,13 +15,13 @@ Amity（美容室）のアメブロ用収益記事を毎日1本と、同じテ�
 ## 毎日の手順
 1. 日付は日本時間: `DATE=$(TZ=Asia/Tokyo date +%F)`。posts/$DATE/・wp/$DATE/・inote/$DATE/ が全部あれば何も作らずに終了し「既に存在するため作成しなかった」と報告する。posts/$DATE/ があって wp/ か inote/ がないときは、アメブロの記事には触れず、ないものだけ作る（手順8-2・8-3）
 2. `python3 scripts/update_published.py` で公開済みの一覧を新しくする（失敗しても続ける）。次を読み直す: rules/ai_affiliate.md（分かりやすさ・アフィリエイト・AI検索。2026-12-25 追加。いちばん優先）、rules/article_types.md（記事の型・クオリティ・収益の基準）、rules/writing_rules.md、rules/story_rules.md、rules/html_style.md、rules/style_analysis.md、rules/profile.json、templates/components.html、data/affiliate_links.json、data/season_calendar.md（季節のおすすめアイテム記事）、data/theme_pool.md、data/theme_history.csv、data/performance.csv、samples/ の見本
-3. 記事の型とテーマを1つ選ぶ（下の「テーマの選び方」と rules/article_types.md）。`python3 scripts/pick_theme.py` の上位から検討する。直近3本の article.html の見出しと導入を読み、同じ形にしない
+3. **`python3 scripts/pick_plan.py` で今日の企画（曜日ごと）を見て、テーマと話の流れを1つ選ぶ**（rules/daily_plan.md を読む。2026-12-28 本人の指示。いちばん優先）。直近3本の article.html の見出しと導入を読み、同じ形にしない。前の日の続きや似た話にしない
 3-2. **使う商品を決めたら、書く前に公式サイトなどで最新の情報を調べる**（2026-12-26 本人の指示。rules/article_types.md「7.」）。data/affiliate_links.json のその商品の情報を新しくし、meta.json に product_check を書く
 4. 記事を書く（組み立ては rules/article_types.md の型ごと。悩み解決なら rules/story_rules.md。文体は rules/writing_rules.md。直近の記事と同じ構成・見出し・導入・解決策にしない）。書いたら rules/article_types.md「4. クオリティの基準」で読み直す。HTMLは templates/components.html の部品だけで組み立てる
 5. posts/$DATE/article.html（アメブロに貼る本文HTML）と posts/$DATE/meta.json を作る
-   - meta.json: `{"date","title","theme","main_keyword","category","article_type","main_fix","search_intent","affiliate_ids":[],"sub_keywords":[],"product_check":{},"eyecatch":{}}`（article_type・main_fix は rules/article_types.md の言葉から）
+   - meta.json: `{"date","title","theme","main_keyword","category","article_type","main_fix","plan","topic","flow","fact_check":[],"search_intent","affiliate_ids":[],"sub_keywords":[],"product_check":{},"eyecatch":{}}`（article_type・plan・topic・flow・fact_check は rules/daily_plan.md と pick_plan.py のとおり、main_fix は rules/article_types.md の言葉か「知る楽しみ」）
    - `node scripts/make_eyecatch.mjs $DATE` で posts/$DATE/eyecatch.jpg を作り、Read で開いて文字切れ・重なりがないかを見る（eyecatch の書き方は rules/ai_affiliate.md「1.」）
-   - 商品は登録商品から1つ以上（基本1つ、多くて2つ）。pick_theme.py の「今回すすめる」から選び、直近3本と同じ商品にしない（rules/article_types.md「6.」）。合う商品がないときだけ affiliate_ids を空にし、`"no_product_reason"` に理由と追加が必要な商品の種類を書く
+   - 商品は登録商品から1つ以上（基本1つ、多くて2つ）。pick_plan.py の「商品の候補」から選び、直近3本と同じ商品にしない。アメブロ・WordPress・美容note で同じ商品を使う（rules/article_types.md「6.」）。合う商品がないときだけ affiliate_ids を空にし、`"no_product_reason"` に理由と追加が必要な商品の種類を書く
 6. `python3 scripts/space_lines.py $DATE` で1文ごとに1行あけてから、`python3 scripts/check_post.py $DATE` が OK になるまで直す。NG のまま保存しない
 7. iPhoneの幅（390px）で表示を確認する: `node scripts/render_check.mjs $DATE` で画像を作り、Read で開いて崩れ・はみ出しがないかを目で見る
 8. data/theme_history.csv に1行追加する（status は `created`）
@@ -37,12 +37,9 @@ Amity（美容室）のアメブロ用収益記事を毎日1本と、同じテ�
 - main に push できなかったときだけ daily/$DATE ブランチに push する
 
 ## テーマの選び方
-- まず型を決める（前の日と同じ型にしない。「素朴な疑問」と商品をすすめる型を1日おきに交互が基本。直近7本で「選び方・比較」「商品の使い方」を2〜3本。rules/article_types.md）
-- 話題を広げる（2026-12-28 本人の指示）。直近3本と話題のかたまり（乾かす・オイルやトリートメント・シャンプー・頭皮 など）が同じテーマは選ばない。収益が軸で、必ず髪の悩みにつながる話にする
-- data/theme_pool.md から、theme_history.csv で未使用のキーワードを選ぶ（status が published の行はアメブロに公開済みの記事。created と同じく使用済みとして扱う）
-- `scripts/pick_theme.py` が「公開済み」と出したテーマは原則使わない（rules/ai_affiliate.md「4.」）
-- `scripts/pick_theme.py` が「過去記事に近い」と出したテーマは、使うなら対象（年代・髪質・場面）か切り口を変え、meta.json の theme にその違いを書く
-- 直近7本と同じカテゴリ（ショート・ボブ・白髪・くせ毛・ダメージ・シャンプー・トリートメント・ドライヤー・頭皮 等）が3本以上なら、別のカテゴリにする
-- 過去記事と同じ悩み・同じ結論にしない。近いテーマのときは、対象（年代・髪質・場面）か切り口を変える
-- data/performance.csv にクリック・収益の記録があれば、反応の良かったカテゴリと商品の組み合わせを優先する（同じ記事の焼き直しにはしない）
-- theme_pool の未使用が10個を切ったら、報告の最後に「テーマの追加が必要」と書く
+- **曜日の企画（rules/daily_plan.md）が先。** `python3 scripts/pick_plan.py` の「○」のテーマから、いちばん読みたくなるものを選ぶ。3つ（アメブロ・WordPress・美容note）は同じテーマで書く
+- 同じ話題は直近7本で使わない。同じ話の流れは直近4本で使わない（check_post.py で NG）
+- 過去記事と同じ悩み・同じ結論にしない。似たタイトルを公開済みと出たら、別の問いにする（rules/ai_affiliate.md「4.」）
+- data/theme_pool.md・data/season_calendar.md・scripts/pick_theme.py は前のやり方。書く話の材料として見るだけにする
+- data/performance.csv にクリック・収益の記録があれば、反応の良かった企画と商品の組み合わせを優先する（同じ記事の焼き直しにはしない）
+- テーマが少ない企画があれば（pick_plan.py が「追加が必要」と出したとき）、rules/daily_plan.md「テーマが足りないとき」のとおり足す

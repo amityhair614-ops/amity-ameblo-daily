@@ -45,9 +45,11 @@ AI_FROM = "2026-12-28"             # この日の記事から AI検索向けの�
 PRODUCT_CHECK_FROM = "2026-12-28"  # この日の記事から商品の情報を調べた記録が必要（2026-12-26 本人の指示）
 SPACE_FROM = "2026-12-27"         # この日の記事から1文ごとに1行あける（2026-12-26 本人の指示）
 # 記事の型と主な解決策（rules/article_types.md）
-ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "美容師のNG集", "季節・行事", "美容室の使い方", "素朴な疑問"]
+ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "美容師のNG集", "季節・行事", "美容室の使い方", "素朴な疑問",
+                 "ウソ・ホント", "髪の雑学", "場面別", "タイプ診断", "お楽しみ"]  # 2行目は曜日の企画（rules/daily_plan.md）
+PLAN_FROM = "2026-12-29"  # この日の記事から曜日の企画・話題・話の流れを確かめる（2026-12-28 本人の指示）
 BUY_TYPES = {"選び方・比較", "商品の使い方", "季節・行事"}  # 季節・行事は季節のおすすめアイテム記事
-MAIN_FIXES = ["乾かし方", "カット", "アイテム選び", "アイテムの使い方", "洗い方", "スタイリング", "毎日の習慣",
+MAIN_FIXES = ["知る楽しみ", "乾かし方", "カット", "アイテム選び", "アイテムの使い方", "洗い方", "スタイリング", "毎日の習慣",
               "美容室での相談", "季節の対策"]
 MAX_PROBLEM_TYPE_IN_7 = 3
 H3_FIXED = ("よくある質問", QA_HEAD, "まとめ")
@@ -351,6 +353,35 @@ def h3_shape(heads):
     return "".join("問" if h.endswith(("？", "?")) else "答" for h in heads)
 
 
+def daily_plan(date, meta):
+    """曜日の企画どおりか、話題と話の流れが最近の記事と重ならないか（rules/daily_plan.md）"""
+    import pick_plan as pp
+    ng = []
+    plan, a_type = pp.plan_of(date)
+    if meta.get("plan") != plan or meta.get("article_type") != a_type:
+        ng.append(f"今日の企画は「{plan}」（meta.json の plan を「{plan}」、article_type を「{a_type}」にする）")
+    row = next((r for r in pp.load_plans() if r["main_keyword"] == meta.get("main_keyword")), None)
+    if not row or row["plan"] != plan:
+        ng.append("main_keyword が data/plan_pool.md の今日の企画にない（python3 scripts/pick_plan.py から選ぶ）")
+    else:
+        if meta.get("topic") != row["topic"]:
+            ng.append(f"meta.json の topic を「{row['topic']}」にする")
+        if not set(meta.get("affiliate_ids", [])) <= set(row["products"]):
+            ng.append(f"テーマの候補にない商品がある（候補: {'、'.join(row['products'])}）")
+    for d, t in pp.recent(date, "topic", pp.TOPIC_GAP):
+        if t and row and t == row["topic"]:
+            ng.append(f"話題「{t}」は {d} に書いたばかり（直近{pp.TOPIC_GAP}本で同じ話題を使わない）")
+    flow = meta.get("flow")
+    if plan in ("ウソ？ホント？", "髪のふしぎ") and not any(str(c.get("url", "")).startswith("http") and c.get("claim") for c in meta.get("fact_check") or []):
+        ng.append("meta.json の fact_check がない（調べて確かめたことと見たページを1つ以上。rules/daily_plan.md「4.」）")
+    if flow not in pp.FLOWS:
+        ng.append(f"meta.json の flow が「{flow}」（{'・'.join(pp.FLOWS)} のどれか）")
+    for d, f in pp.recent(date, "flow", pp.FLOW_GAP):
+        if f and f == flow:
+            ng.append(f"話の流れ「{f}」は {d} に使ったばかり（直近{pp.FLOW_GAP}本で同じ流れにしない）")
+    return ng
+
+
 def variety(date, meta, html):
     """型・解決策・見出し・タイトルの形が直近の記事と同じにならないか（rules/article_types.md）"""
     ng, warn = [], []
@@ -385,6 +416,8 @@ def variety(date, meta, html):
     ends = [h[-1] for h in heads if h]
     if ends and ends.count("？") > len(ends) * 0.6:
         warn.append(f"見出し {len(ends)} 個のうち {ends.count('？')} 個が「？」（答えが分かる見出しを混ぜる）")
+    if date >= PLAN_FROM:
+        ng += daily_plan(date, meta)
     title = meta.get("title", "")
     if "なぜ？" in title and sum("なぜ？" in m.get("title", "") for _, m, _ in recent[:3]) >= 2:
         ng.append("タイトルの「なぜ？」が直近3本で2本以上ある（タイトルの形を変える）")
