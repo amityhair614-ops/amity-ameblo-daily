@@ -19,6 +19,7 @@ SAME_SENTENCE = 0.7      # アメブロの文とこれ以上似ていたら「�
 MAX_SAME = 3             # 同じ文はここまで
 WP_LINK = re.compile(r'<a href="https://tomooono\.com/\?p=(\d+)"[^>]*>(.*?)</a>', re.S)
 AI_FROM = "2026-12-28"    # この日の記事から AI検索向けの検査をする（rules/wordpress.md「AI検索で見つけてもらうために」）
+IMAGE_FROM = "2026-12-28"  # この日の記事から途中のイラストを1枚入れる（rules/wordpress.md「記事の途中のイラスト」）
 PAGES = {"5768", "5714"}  # 料金・予約のページ
 
 
@@ -90,6 +91,23 @@ def check(date):
         ng.append(f"本文の表・グラフが足りない（{cp.MIN_VISUALS} つ以上）")
     if "box-sizing:border-box" in body and "目安のイメージ" not in body:
         ng.append("グラフに「目安のイメージ」の注意書きがない")
+
+    # 途中のイラスト（作れなかったときも記事は止めない）
+    im = meta.get("image") or {}
+    if im:
+        after = im.get("after", "")
+        if body.count(f">{after}</h3>") != 1 or after in (cp.QA_HEAD, ""):
+            ng.append(f"image.after「{after}」が本文の小見出し h3 と同じ文字になっていない")
+        if not 10 <= len(im.get("alt", "")) <= 60:
+            ng.append("image.alt（絵の説明）は10〜60字")
+        if not (d / "image.jpg").exists():
+            ng.append("image.jpg がない（node scripts/make_wp_image.mjs で作る）")
+        look = lambda x: json.dumps([x.get("type"), x.get("item"), [h.get("kind") for h in x.get("hairs", [])]])
+        for old in sorted(x for x in (cp.ROOT / "wp").glob("*/meta.json") if x.parent.name < date)[-3:]:
+            if look(json.loads(old.read_text(encoding="utf-8")).get("image") or {}) == look(im):
+                warn.append(f"イラストが {old.parent.name} と同じ（別の絵にする）")
+    elif date >= IMAGE_FROM:
+        warn.append("途中のイラストがない（meta.json の image と image.jpg）")
 
     # 文章（アメブロと同じ基準）
     para = cp.Paragraphs()

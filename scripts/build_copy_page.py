@@ -54,6 +54,7 @@ details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
   <button id="copyTitle" class="sub">タイトルをコピー</button>
   <button id="copyHtml">本文HTMLをコピー</button>
   <div class="msg" id="msg"></div>
+  <button id="copyPlain" class="sub">うまく貼れないとき：イラストなしの本文をコピー</button>
   <textarea id="src" readonly></textarea>
 </div>
 <div class="card" id="descCard">
@@ -80,7 +81,7 @@ details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
 const ALL = {posts}; let POSTS = [], KIND = 'a';
 const $ = id => document.getElementById(id);
 const TEXT = {{ a: ['題名の下に入れる画像', '画像を長押し →「写真に保存」。アメブロの編集画面で、題名のすぐ下に入れてください。', 'アメブロの「HTML表示」に切り替えてから貼り付けてください。'],
-  w: ['', '', 'WordPressの「カスタムHTML」か「テキスト」の画面に貼り付けてください。商品のリンクは投稿時に入れてください。'],
+  w: ['', '', 'WordPressの「カスタムHTML」か「テキスト」の画面に貼り付けてください。イラストも本文HTMLの中に入っています。商品のリンクは投稿時に入れてください。'],
   n: ['noteに入れる画像（アイキャッチと表）', '画像を長押し →「写真に保存」。1枚目は記事のいちばん上、2枚目は「ここに比べる表の画像」の所に入れてください。', '「ここに〜」の所をリンクや画像に置きかえて、目印の文字は消してください。■ と【 】の行は note の「見出し」にします。Amazonのリンクを使わないときは、最後のAmazonの行を消してください。'] }};
 const body = () => KIND === 'n' ? '本文' : '本文HTML';
 function tab(k) {{
@@ -90,7 +91,7 @@ function tab(k) {{
   [$('eyeT').textContent, $('eyeM').textContent, $('hint').textContent] = TEXT[k];
   if (POSTS.length) show(0); else $('t').textContent = 'まだ記事がありません';
 }}
-function show(i) {{ const p = POSTS[i]; $('t').textContent = p.title; $('m').textContent = p.date + '・' + p.theme; $('src').value = p.html; $('pv').innerHTML = p.preview || p.html; $('img2').hidden = !p.image2; if (p.image2) $('img2').src = p.image2; $('msg').textContent = $('msg2').textContent = $('msg3').textContent = ''; $('descCard').hidden = !p.desc; $('desc').textContent = p.desc; $('eye').hidden = !p.image; if (p.image) $('img').src = p.image; }}
+function show(i) {{ const p = POSTS[i]; $('t').textContent = p.title; $('m').textContent = p.date + '・' + p.theme; $('src').value = p.html; $('pv').innerHTML = p.preview || p.html; $('img2').hidden = !p.image2; if (p.image2) $('img2').src = p.image2; $('msg').textContent = $('msg2').textContent = $('msg3').textContent = ''; $('copyPlain').hidden = !p.plain; $('descCard').hidden = !p.desc; $('desc').textContent = p.desc; $('eye').hidden = !p.image; if (p.image) $('img').src = p.image; }}
 async function copy(text, label) {{
   try {{ await navigator.clipboard.writeText(text); $('msg').textContent = label + 'をコピーしました'; return; }} catch (e) {{}}
   const ta = $('src'); const keep = ta.value; ta.value = text; ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
@@ -101,6 +102,7 @@ async function copy(text, label) {{
 }}
 $('pick').onchange = e => show(+e.target.value);
 $('copyHtml').onclick = () => copy(POSTS[+$('pick').value].html, body());
+$('copyPlain').onclick = () => copy(POSTS[+$('pick').value].plain, 'イラストなしの本文');
 $('copyTitle').onclick = () => copy(POSTS[+$('pick').value].title, 'タイトル');
 $('copyPrompt').onclick = async () => {{ await copy(POSTS[+$('pick').value].prompt, '指示文'); $('msg2').textContent = $('msg').textContent; }};
 $('copyDesc').onclick = async () => {{ await copy(POSTS[+$('pick').value].desc, '説明文'); $('msg3').textContent = $('msg').textContent; }};
@@ -108,6 +110,17 @@ $('tabA').onclick = () => tab('a'); $('tabW').onclick = () => tab('w'); $('tabN'
 tab('a');
 </script>
 """
+
+
+def with_image(text, meta, path):
+    """WordPress版：イラストを本文HTMLの中に入れる（1回のコピーで済むように。2026-12-27 本人の指示）"""
+    im = meta.get("image") or {}
+    mark = f">{im.get('after')}</h3>"
+    if not path.exists() or text.count(mark) != 1:
+        return text
+    src = "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode()
+    img = f'<p><img src="{src}" alt="{html.escape(im.get("alt", ""))}" width="1000" height="563" style="display:block;width:100%;height:auto;border-radius:12px;"></p>'
+    return text.replace(mark, mark + "\n" + img)
 
 
 def load(folder, kind):
@@ -121,8 +134,10 @@ def load(folder, kind):
             if kind == "a" and img.exists() and len(posts) < IMAGE_KEEP:
                 image = "data:image/jpeg;base64," + base64.b64encode(img.read_bytes()).decode()
             prompt = PROMPT.format(scene=e.get("scene", ""), main=" ".join(e.get("main", [])), sub=" ".join(e.get("sub", [])))
-            posts.append({"kind": kind, "desc": meta.get("description", ""), "image": image, "prompt": prompt if e else "", "date": meta["date"], "title": meta["title"], "theme": meta.get("theme") or meta.get("angle", ""),
-                          "html": a.read_text(encoding="utf-8").strip()})
+            plain = a.read_text(encoding="utf-8").strip()
+            full = with_image(plain, meta, d / "image.jpg") if kind == "w" else plain
+            posts.append({"kind": kind, "plain": plain if full != plain else "", "desc": meta.get("description", ""), "image": image, "prompt": prompt if e else "", "date": meta["date"], "title": meta["title"], "theme": meta.get("theme") or meta.get("angle", ""),
+                          "html": full})
         if len(posts) == KEEP:
             break
     return posts

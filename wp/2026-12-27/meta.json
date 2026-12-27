@@ -7,5 +7,20 @@
   "affiliate_ids": [
     "rekera-emulsion-amazon",
     "loa-emulsion"
-  ]
+  ],
+  "image": {
+    "type": "hair",
+    "hairs": [
+      {
+        "kind": "stiff",
+        "label": "硬くてゴワッ"
+      },
+      {
+        "kind": "spread",
+        "label": "ふわっと広がる"
+      }
+    ],
+    "after": "質問2｜毛先は硬い？それとも広がる？",
+    "alt": "毛先が硬い髪と、ふわっと広がる髪のちがいのイラスト"
+  }
 }

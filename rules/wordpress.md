@@ -27,10 +27,24 @@ rules/ai_affiliate.md「2. 見出しごとに答えを先に書く」を WordPre
 - 「この記事を書いた人」の枠と「商品の情報は○月○日に確認しました」の文は入れない（2026-12-26 本人の指示）。商品の情報を調べて meta.json に記録するのは今までどおり続ける
 - 構造化データ（JSON-LD）は入れない。サイトの All in One SEO が記事の情報を出していて、重なると食い違うため
 
+## 記事の途中のイラスト（2026-12-27 追加。本人の指示）
+記事の途中に、髪の様子か商品の雰囲気が分かる簡単なイラストを1枚入れる。`node scripts/make_wp_image.mjs $DATE` が meta.json の `image` を読んで wp/$DATE/image.jpg を作る。
+- 髪の様子（2つを並べる）：`{"type":"hair","hairs":[{"kind":"stiff","label":"硬くてゴワッ"},{"kind":"spread","label":"ふわっと広がる"}],"after":"…","alt":"…"}`
+  - kind は stiff（硬い）・spread（広がる）・smooth（まとまる）・wavy（うねる）・oily（ベタつく）。label は12字くらいまで
+- 商品の雰囲気：`{"type":"item","item":"pump","accent":"flower","after":"…","alt":"…"}`
+  - item は pump・oil・mist・tube・jar・dryer・iron・brush・scalpbrush・comb・towel、accent は flower・leaf・water。香りのない商品に flower を使わない
+- 商品のイラストはイメージ。実際の商品の絵・ロゴ・商品名は入れない。alt にも「〜のイメージイラスト」と書き、商品名を書かない
+- `after` は、絵の内容といちばん合う小見出し h3 の文字をそのまま書く（「お客様からの質問」「まとめ」の下には入れない）。`alt` は何の絵かを10〜60字で書く
+- 記事の話に合う絵を選ぶ。商品をつけると髪がこう変わる、と約束する見せ方（使用前・使用後）にしない
+- 直近3本と同じ絵にしない。合う絵がないときは image を書かずに進む（記事は止めない）
+- body.html に画像のタグは書かない。コピー用ページを作るとき（build_copy_page.py）に、本文HTMLの中へ自動で入る
+- 作ったら Read で開いて、文字切れ・重なりがないかを見る
+
 ## 作るもの
 - `wp/$DATE/body.html`：アメブロと同じ部品で書いた元の本文（段落の間の空行もアメブロと同じに入れる）
-- `wp/$DATE/meta.json`：`{"date","title","description","main_keyword","angle","affiliate_ids":[]}`。description は検索に出る説明文（80〜130字）
-- アイキャッチ画像は作らない（2026-12-26 本人の指示。画像はアメブロだけ）
+- `wp/$DATE/meta.json`：`{"date","title","description","main_keyword","angle","affiliate_ids":[],"image":{}}`。description は検索に出る説明文（80〜130字）
+- `wp/$DATE/image.jpg`：記事の途中のイラスト1枚
+- アイキャッチ画像は作らない（2026-12-26 本人の指示）
 - `wp/$DATE/article.html`：`python3 scripts/check_wp.py $DATE` が作る（手で直さない）。見出しの飾りと空行を外し、**本文を1文ごとに段落に分け**（2026-12-26 本人の指示「一文いち改行」。body.html は1〜2文の段落のままでよい）、商品があれば広告表示の1行を一番上に入れる（WordPressだけ。アメブロには入れない）
 
 ## 失敗したとき
