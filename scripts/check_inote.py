@@ -95,6 +95,10 @@ def check(date):
         ng.append("タイトルに main_keyword の言葉が足りない（2つ以上）")
 
     # 商品
+    if date >= "2026-12-29" and meta.get("main_keyword") != a_meta.get("main_keyword"):
+        ng.append(f"main_keyword がアメブロと違う（3つは同じ記事。「{a_meta.get('main_keyword')}」にする）")
+    if set(named) != set(a_meta.get("affiliate_ids", [])) and date >= "2026-12-29":
+        ng.append("商品がアメブロと同じでない（3つは同じ商品）")
     if set(named) != set(meta.get("affiliate_ids", [])):
         ng.append(f"meta.json の affiliate_ids が本文の商品名と一致しない（本文: {sorted(named)}）")
     if not set(named) <= set(a_meta.get("affiliate_ids", [])):

@@ -154,7 +154,7 @@ def check(date):
 
     # 重なり
     if cp.similarity(title, a_meta.get("title", "")) >= cp.TITLE_SIMILARITY_LIMIT:
-        ng.append("タイトルが同じ日のアメブロと似すぎ（切り口を変える）")
+        ng.append("タイトルが同じ日のアメブロと似すぎ（中身は同じでよい。タイトルの言葉を変える）")
     theirs = sentences(ameblo)
     same = [s for s in sentences(body) if any(cp.similarity(s, t) >= SAME_SENTENCE for t in theirs)]
     if len(same) > MAX_SAME:
@@ -163,8 +163,10 @@ def check(date):
     if heads(body) & heads(ameblo):
         ng.append(f"アメブロと同じ見出しがある: {heads(body) & heads(ameblo)}")
     quiz = lambda h: (re.search(r"早速クイズです。</span></div><p[^>]*>(.*?)</p>", h, re.S) or [0, ""])[1]
+    if date >= "2026-12-29" and meta.get("main_keyword") != a_meta.get("main_keyword"):
+        ng.append(f"main_keyword がアメブロと違う（3つは同じ記事。「{a_meta.get('main_keyword')}」にする）")
     if quiz(body) == quiz(ameblo):
-        ng.append("クイズがアメブロと同じ")
+        ng.append("クイズの文がアメブロとまったく同じ（問いと正解は同じでよい。言い方を変える）")
     for r in published:
         if r["date"] < date and cp.similarity(r["title"], title) >= cp.TITLE_SIMILARITY_LIMIT:
             ng.append(f"タイトルが WordPress の公開済み {r['date']}「{r['title']}」と似すぎ")

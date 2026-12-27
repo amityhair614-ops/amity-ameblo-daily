@@ -36,6 +36,9 @@
 髪のふしぎ｜手ざわり｜くせ毛｜髪 場所 くせ 違う なぜ｜同じ頭なのに、右と左・表と内側で髪の質がちがうのはなぜ？ 鏡の前で5か所をさわって自分の髪の地図を作る｜-｜olaplex-no6;loretta-hard-jelly;retouch-wax-wave
 髪のふしぎ｜外の光｜頭皮｜髪 日に当たる 茶色 なぜ｜海の人の髪が明るいのはなぜ？ 太陽で髪の色が変わるしくみと、分け目が日に焼ける話｜4,5,6,7,8｜loa-uv-care-spray
 髪のふしぎ｜抜ける髪｜頭皮｜秋 抜け毛 多い なぜ 動物｜秋に毛が抜けるのは動物と同じ？ 人の髪の生えかわりとのちがい（髪が生える・抜け毛が止まるとは書かない）｜9,10,11｜adenovital-advanced;scalp-d-medicated-shampoo;careness-scalp-mist-rakuten
+髪のふしぎ｜光と見え方｜ボリューム｜照明 分け目 目立つ なぜ｜家の鏡では平気なのに、外の照明だと分け目が目立つのはなぜ？ 真上の光と影の話。本当に減ったのかの見分け方と分け目のずらし方（髪が増えるとは書かない）｜-｜sublimic-adenovital
+髪のふしぎ｜結んだ髪｜頭皮｜ポニーテール 頭皮 痛い なぜ｜結んだ髪をほどいた時に頭皮が痛いのはなぜ？ 同じ場所を引っぱり続ける話と、結ぶ高さを変える日（続く痛みは皮膚科）｜-｜hairtime-ses-107d-plus-cura;careness-scalp-mist-rakuten;adenovital-advanced
+髪のふしぎ｜写真｜ダメージ｜写真 髪 広がって見える なぜ｜鏡では平気なのに、写真だと髪が広がって見えるのはなぜ？ 鏡で見えない横と後ろ・光で浮く短い毛の話｜-｜napla-n-polish-oil;loa-the-balm
 
 ## 木：こんな日どうする？
 こんな日どうする？｜お出かけ・神社｜スタイリング｜初詣 髪型 寒い 日｜外で長く並ぶ初詣の日。マフラー・上着のえり・帽子・風、4つの相手に負けない髪の決め方と、写真をとる前の10秒｜12,1｜loa-the-balm;link-original-hair-balm-997;refa-heart-brush
@@ -47,6 +50,11 @@
 こんな日どうする？｜雪とスキー｜スタイリング｜スキー スノボ 髪型 ヘルメット｜ゲレンデの日。ヘルメットやニット帽に入る結び方・ぬれた髪・お昼に帽子をぬぐ瞬間｜1,2｜link-original-hair-balm-997;loa-care-oil;lovechrome-k24gp-tsuki-gold
 こんな日どうする？｜花粉｜頭皮｜花粉 髪 つく 家に入る前｜髪は花粉を家に運ぶ？ 玄関の前・洗面所・枕の3か所でできること｜2,3,4｜uka-scalp-brush-kenzan;s-heart-s-scalp-brush;refa-ion-care-brush-premium
 こんな日どうする？｜メガネとマスク｜スタイリング｜メガネ マスク 耳 髪 はねる｜メガネとマスクとイヤホンで耳のまわりが大渋滞。かける順番と、耳にかける髪の量｜-｜napla-n-polish-oil;refa-heart-brush;loretta-hard-jelly
+こんな日どうする？｜風の日｜スタイリング｜風の日 リップ 髪 くっつく｜風が吹くたびにリップへ髪がくっつく日。くっつくのは顔まわりの短い毛。留める場所と少しだけまとめる方法｜-｜link-original-hair-balm-997;loa-the-balm
+こんな日どうする？｜結んだ髪｜スタイリング｜ヘアゴム 跡 仕事帰り ほどく｜仕事のあとに髪をほどきたいのに跡がくっきり。跡がつきにくい結び方と、外でできる直し方｜-｜wella-ultime-repair-mist;refa-heart-brush
+こんな日どうする？｜冬の上着｜ダメージ｜コート 襟 髪 からまる｜コートの日だけ毛先が玉になる。着る前に髪をどこへ出すかと、脱いだあとのほどき方｜11,12,1,2,3｜tsururincho-shampoo-treatment;refa-ail-brush;wella-ultime-repair-mist
+こんな日どうする？｜夜の音｜ドライヤー｜夜遅い ドライヤー 音 気になる｜家族や近所が寝ている夜のドライヤー。音の出る時間を短くする準備と、風の強さの使い分け｜-｜magnet-dryer-zero-plus-rakuten;refa-beautech-dryer-se
+こんな日どうする？｜白髪の話｜白髪｜カラートリートメント 耳 手 色 つく｜出かける前の日のカラートリートメント。耳や手に色をつけない準備とすすぎ（時間は説明書どおり）｜-｜lpurupuru-color-treatment
 
 ## 金：美容室のうら側
 美容室のうら側｜美容室のなぞ｜美容室｜美容室 シャンプー かゆいところ 答え方｜「かゆい所はないですか？」には何て答えるのが正解？ 言いにくいお願い（首が痛い・お湯が熱い・力が強い）の短い言い方｜-｜uka-scalp-brush-kenzan;s-heart-s-scalp-brush;careness-jewel-shampoo-treatment

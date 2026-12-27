@@ -25,8 +25,8 @@ Amity（美容室）のアメブロ用収益記事を毎日1本と、同じテ�
 6. `python3 scripts/space_lines.py $DATE` で1文ごとに1行あけてから、`python3 scripts/check_post.py $DATE` が OK になるまで直す。NG のまま保存しない
 7. iPhoneの幅（390px）で表示を確認する: `node scripts/render_check.mjs $DATE` で画像を作り、Read で開いて崩れ・はみ出しがないかを目で見る
 8. data/theme_history.csv に1行追加する（status は `created`）
-8-2. WordPress版を作る（rules/wordpress.md を読む）。`python3 scripts/update_wp_published.py`（失敗しても続ける）→ 同じテーマを文章と切り口を変えて wp/$DATE/body.html と meta.json に書く（アイキャッチ画像は作らない） → 記事の途中に入れるイラスト1枚を `node scripts/make_wp_image.mjs $DATE` で作り、Read で見る（rules/wordpress.md「記事の途中のイラスト」。作れないときは image なしで進む） → `python3 scripts/check_wp.py $DATE` が OK になるまで直す → `node scripts/render_check.mjs $DATE wp` の画像を Read で見る。どうしても OK にならないときは wp/$DATE/ を消してアメブロだけで進む
-8-3. 美容アイテムnote用を作る（rules/item_note.md を読む）。同じテーマ・同じ商品を、アメブロともWordPressとも文章と切り口を変えて inote/$DATE/article.txt と meta.json に書く → `node scripts/make_inote_images.mjs $DATE` → 画像2枚を Read で見る → `python3 scripts/check_inote.py $DATE` が OK になるまで直す。どうしても OK にならないときは inote/$DATE/ を消して、ほかの2本だけで進む
+8-2. WordPress版を作る（rules/wordpress.md を読む）。`python3 scripts/update_wp_published.py`（失敗しても続ける）→ アメブロと同じ中身・同じ順番で、文章だけ書き直して（rules/daily_plan.md「0.」）wp/$DATE/body.html と meta.json に書く（アイキャッチ画像は作らない） → 記事の途中に入れるイラスト1枚を `node scripts/make_wp_image.mjs $DATE` で作り、Read で見る（rules/wordpress.md「記事の途中のイラスト」。作れないときは image なしで進む） → `python3 scripts/check_wp.py $DATE` が OK になるまで直す → `node scripts/render_check.mjs $DATE wp` の画像を Read で見る。どうしても OK にならないときは wp/$DATE/ を消してアメブロだけで進む
+8-3. 美容アイテムnote用を作る（rules/item_note.md を読む）。アメブロと同じ中身・同じ順番・同じ商品で、文章だけ書き直して（rules/daily_plan.md「0.」）inote/$DATE/article.txt と meta.json に書く → `node scripts/make_inote_images.mjs $DATE` → 画像2枚を Read で見る → `python3 scripts/check_inote.py $DATE` が OK になるまで直す。どうしても OK にならないときは inote/$DATE/ を消して、ほかの2本だけで進む
 9. `python3 scripts/build_copy_page.py` で copy/index.html を作り直す
 10. コミットして main に push する（force push・rebase・amend はしない。拒否されたら `git pull --no-rebase origin main` してから再 push。ネットワークエラーは 2・4・8・16秒待って最大4回）
 11. コピー用ページを更新する: data/copy_page.json の url を Artifact の read で読み、copy/index.html をその url に publish する（新しい url を作らない）
