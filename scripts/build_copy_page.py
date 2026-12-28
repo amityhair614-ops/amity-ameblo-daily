@@ -136,7 +136,7 @@ def load(folder, kind):
             prompt = PROMPT.format(scene=e.get("scene", ""), main=" ".join(e.get("main", [])), sub=" ".join(e.get("sub", [])))
             plain = a.read_text(encoding="utf-8").strip()
             full = with_image(plain, meta, d / "image.jpg") if kind == "w" else plain
-            posts.append({"kind": kind, "plain": plain if full != plain else "", "desc": meta.get("description", ""), "image": image, "prompt": prompt if e else "", "date": meta["date"], "title": meta["title"], "theme": meta.get("theme") or meta.get("angle", ""),
+            posts.append({"kind": kind, "plain": plain if full != plain else "", "desc": meta.get("description", ""), "image": image, "prompt": prompt if e.get("scene") else "", "date": meta["date"], "title": meta["title"], "theme": meta.get("theme") or meta.get("angle", ""),
                           "html": full})
         if len(posts) == KEEP:
             break
