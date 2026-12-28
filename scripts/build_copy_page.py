@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""iPhone からコピーするためのページ copy/index.html を作る。
+"""iPhone からコピーするためのページを3つ作る（2026-12-29 本人の指示で、WordPress と美容note も別々のページにした）。
+
+copy/index.html（アメブロ。タブで3つとも見られる）・copy/wordpress.html・copy/inote.html
 
 使い方: python3 scripts/build_copy_page.py
 posts/（アメブロ）・wp/（WordPress版）・inote/（美容アイテムnote）の新しい順に最大7本ずつ載せる。1本目が最新。
@@ -17,7 +19,7 @@ PROMPT = ("横長（1200×630）のブログのアイキャッチ画像。やわ
           "商品のロゴや実在の商品名のラベル、実在の人物に似た顔は入れない。")
 
 # Artifact に publish するため <!doctype>・<html>・<head>・<body> は書かない（公開時に付く）
-PAGE = """<title>アメブロ記事コピー</title>
+PAGE = """<title>{title}</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -45,8 +47,8 @@ textarea {{ width:100%; height:120px; font-size:12px; margin-top:10px; border:1p
 details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
 </style>
 <main>
-<h1>アメブロ・WordPress・美容note 記事コピー</h1>
-<div class="tabs"><button id="tabA">アメブロ</button><button id="tabW">WordPress</button><button id="tabN">美容note</button></div>
+<h1>{heading}</h1>
+<div class="tabs"{tabs}><button id="tabA">アメブロ</button><button id="tabW">WordPress</button><button id="tabN">美容note</button></div>
 <select id="pick"></select>
 <div class="card">
   <div class="title" id="t"></div>
@@ -107,7 +109,7 @@ $('copyTitle').onclick = () => copy(POSTS[+$('pick').value].title, 'タイトル
 $('copyPrompt').onclick = async () => {{ await copy(POSTS[+$('pick').value].prompt, '指示文'); $('msg2').textContent = $('msg').textContent; }};
 $('copyDesc').onclick = async () => {{ await copy(POSTS[+$('pick').value].desc, '説明文'); $('msg3').textContent = $('msg').textContent; }};
 $('tabA').onclick = () => tab('a'); $('tabW').onclick = () => tab('w'); $('tabN').onclick = () => tab('n');
-tab('a');
+tab('{kind}');
 </script>
 """
 
@@ -162,13 +164,20 @@ def load_inote():
     return posts
 
 
+def pages(a, w, n):
+    return [("index.html", "a", a + w + n, "アメブロ記事コピー", "アメブロ・WordPress・美容note 記事コピー"),
+            ("wordpress.html", "w", w, "ワードプレス記事コピー", "ワードプレス 記事コピー"),
+            ("inote.html", "n", n, "美容note記事コピー", "美容note 記事コピー")]
+
+
 def main():
-    posts = load("posts", "a") + load("wp", "w") + load_inote()
-    data = json.dumps(posts, ensure_ascii=False).replace("</", "<\\/")
-    out = ROOT / "copy/index.html"
-    out.parent.mkdir(exist_ok=True)
-    out.write_text(PAGE.format(posts=data), encoding="utf-8")
-    print(f"{out} に {len(posts)} 本を書き出し")
+    a, w, n = load("posts", "a"), load("wp", "w"), load_inote()
+    for name, kind, posts, title, heading in pages(a, w, n):
+        data = json.dumps(posts, ensure_ascii=False).replace("</", "<\\/")
+        out = ROOT / "copy" / name
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(PAGE.format(posts=data, title=title, heading=heading, kind=kind, tabs="" if kind == "a" else " hidden"), encoding="utf-8")
+        print(f"{out} に {len(posts)} 本を書き出し")
 
 
 if __name__ == "__main__":
