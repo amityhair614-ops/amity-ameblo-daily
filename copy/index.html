@@ -68,11 +68,11 @@ const body = () => KIND === 'n' ? '本文' : '本文HTML';
 function tab(k) {
   KIND = k; POSTS = ALL.filter(p => p.kind === k); $('pick').textContent = '';
   POSTS.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.date + (i === 0 ? '（最新）' : '') + '　' + p.title; $('pick').appendChild(o); });
-  $('tabA').setAttribute('aria-pressed', k === 'a'); $('tabW').setAttribute('aria-pressed', k === 'w'); $('tabN').setAttribute('aria-pressed', k === 'n'); $('copyHtml').textContent = body() + 'をコピー'; $('copyPrompt').hidden = k === 'n';
+  $('tabA').setAttribute('aria-pressed', k === 'a'); $('tabW').setAttribute('aria-pressed', k === 'w'); $('tabN').setAttribute('aria-pressed', k === 'n'); $('copyHtml').textContent = body() + 'をコピー';
   [$('eyeT').textContent, $('eyeM').textContent, $('hint').textContent] = TEXT[k];
   if (POSTS.length) show(0); else $('t').textContent = 'まだ記事がありません';
 }
-function show(i) { const p = POSTS[i]; $('t').textContent = p.title; $('m').textContent = p.date + '・' + p.theme; $('src').value = p.html; $('pv').innerHTML = p.preview || p.html; $('img2').hidden = !p.image2; if (p.image2) $('img2').src = p.image2; $('msg').textContent = $('msg2').textContent = $('msg3').textContent = ''; $('copyPlain').hidden = !p.plain; $('descCard').hidden = !p.desc; $('desc').textContent = p.desc; $('eye').hidden = !p.image; if (p.image) $('img').src = p.image; }
+function show(i) { const p = POSTS[i]; $('t').textContent = p.title; $('m').textContent = p.date + '・' + p.theme; $('src').value = p.html; $('pv').innerHTML = p.preview || p.html; $('img2').hidden = !p.image2; if (p.image2) $('img2').src = p.image2; $('msg').textContent = $('msg2').textContent = $('msg3').textContent = ''; $('copyPlain').hidden = !p.plain; $('copyPrompt').hidden = !p.prompt; $('descCard').hidden = !p.desc; $('desc').textContent = p.desc; $('eye').hidden = !p.image; if (p.image) $('img').src = p.image; }
 async function copy(text, label) {
   try { await navigator.clipboard.writeText(text); $('msg').textContent = label + 'をコピーしました'; return; } catch (e) {}
   const ta = $('src'); const keep = ta.value; ta.value = text; ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
