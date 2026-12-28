@@ -299,14 +299,15 @@
         "ダメージを補修・改善するわけではない",
         "つけすぎると重く見えやすい"
       ],
-      "source": "https://prtimes.jp/main/html/rd/p/000000007.000118456.html（発売時の発表資料。検索結果で確認。ページは直接開けていない） ／ https://www.garu.co.jp/products/loa-the-balm",
+      "source": "https://prtimes.jp/main/html/rd/p/000000007.000118456.html（発売時の発表資料。検索結果で確認。ページは直接開けていない） ／ https://www.garu.co.jp/products/loa-the-balm ／ https://wowma.jp/item/783976065（検索結果で確認。ページは直接開けていない）",
       "to_confirm": [
         "Ameba Pick に表示される商品名と販売先・リンク",
         "紹介する容量（40g・50g）と香り",
         "発売元の会社名"
       ],
       "used_by_owner": true,
-      "owner_note": ""
+      "owner_note": "",
+      "checked_at": "2026-12-28"
     },
     {
       "id": "loa-oil",

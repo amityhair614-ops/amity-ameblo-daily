@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-29",
+  "title": "ボブとロングは本当はどっちがラク？朝・夜・美容室の回数で4回勝負",
+  "theme": "ボブとロングのどちらが本当にラクかを4回戦で比べる（朝の支度はロング、夜のドライヤーはボブ、美容室の間隔はロング、マフラーは引き分け。勝ち星ではなく毎日ある面倒で決める。第3の答えは小さく結べるボブ）",
+  "main_keyword": "ボブ ロング ラク どっち",
+  "category": "ボブ",
+  "article_type": "選び方・比較",
+  "main_fix": "カット",
+  "plan": "どっち？対決",
+  "topic": "長さの話",
+  "flow": "勝負",
+  "fact_check": [
+    {
+      "claim": "髪は1か月におおむね1cm伸びる（個人差がある）",
+      "url": "https://nazology.kusuguru.co.jp/zukan/karada/kaminoke"
+    }
+  ],
+  "search_intent": "切るか伸ばすか迷っていて、ボブとロングのどちらが毎日の手入れがラクかを知りたい",
+  "affiliate_ids": [
+    "loa-the-balm"
+  ],
+  "sub_keywords": [
+    "ボブ 朝 はねる",
+    "ロング 乾かす 時間",
+    "ボブ 美容室 頻度",
+    "結べるボブ 長さ"
+  ],
+  "product_check": {
+    "loa-the-balm": {
+      "date": "2026-12-28",
+      "urls": [
+        "https://wowma.jp/item/783976065",
+        "https://www.garu.co.jp/products/loa-the-balm"
+      ],
+      "result": "検索結果で、手で溶かしてなじませる使い方・髪と体に使えること・40gと複数の香りを確認。公式サイトのページは直接開けていない"
+    }
+  },
+  "eyecatch": {
+    "main": [
+      "ボブとロング",
+      "ラクなのは",
+      "どっち？"
+    ],
+    "sub": [
+      "朝・夜・美容室で",
+      "4回勝負"
+    ],
+    "hair": "bob",
+    "item": "brush",
+    "scene": "朝の光の中で鏡に向かうボブの女性の後ろ姿"
+  }
+}
