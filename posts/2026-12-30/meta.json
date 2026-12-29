@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-30",
+  "title": "焼肉のにおいが髪につくのはなぜ？髪は畳3枚分の広さがある話と帰ってからの落とし方",
+  "theme": "焼肉のにおいが髪につくわけ（18時のお店の前から翌朝7時まで時計で進む。髪の表面を広げると畳およそ3枚分で煙の油がつく、食べる前に結ぶ、帰り道は香りを重ねない、お湯で流してから内側まで洗う、洗えない夜は枕にタオル、翌朝まだにおうならマフラーと枕カバーを疑う。11/18の頭皮のにおい・11/28の忘年会の夜の洗い方とは別に、外からつくにおいの雑学に絞る。まだ紹介していないケアネス ジュエルを例にする）",
+  "main_keyword": "焼肉 髪 におい つく なぜ",
+  "category": "シャンプー",
+  "article_type": "髪の雑学",
+  "main_fix": "知る楽しみ",
+  "plan": "髪のふしぎ",
+  "topic": "においと香り",
+  "flow": "時間順",
+  "fact_check": [
+    {
+      "claim": "長さ約20cmの髪で頭髪全体の表面積は畳約3畳分になる（検索結果の抜粋で確認。ページは直接開けていない）",
+      "url": "https://www.kao.com/jp/innovation/research-development/hygiene-science/general/shampoo/"
+    },
+    {
+      "claim": "単位面積あたりでは髪は衣類以上にほこり・花粉などの微粒子汚れがつきやすい。においの実験ではない（検索結果の抜粋で確認）",
+      "url": "https://kyodonewsprwire.jp/release/201911253947"
+    },
+    {
+      "claim": "焼肉のにおいは油を含んだ煙がもとで、付着したものがあとから空間に出てくる（検索結果の抜粋で確認）",
+      "url": "https://dime.jp/genre/855514/"
+    }
+  ],
+  "search_intent": "焼肉のあと髪だけにおうのはなぜかと、当日の夜にできる落とし方を知りたい",
+  "affiliate_ids": [
+    "careness-jewel-shampoo-treatment"
+  ],
+  "sub_keywords": [
+    "焼肉 髪 におい 取り方",
+    "髪 煙 におい",
+    "焼肉 髪 洗えない"
+  ],
+  "product_check": {
+    "careness-jewel-shampoo-treatment": {
+      "date": "2026-12-30",
+      "urls": [
+        "https://careness.co.jp/jewel/",
+        "https://onlineshop.careness.co.jp/jewel/",
+        "https://item.rakuten.co.jp/c-garden/carenessjewel100/"
+      ],
+      "result": "検索結果で香り2種（ルビー・サファイア）と予洗いからの使い方を確認。販売終了・リニューアルの情報は見つからず。公式サイトのページは直接開けていない"
+    }
+  },
+  "eyecatch": {
+    "main": [
+      "焼肉のにおい",
+      "髪につくのはなぜ？"
+    ],
+    "sub": [
+      "髪の広さは畳3枚分"
+    ]
+  }
+}
