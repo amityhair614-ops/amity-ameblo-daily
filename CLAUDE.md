@@ -15,11 +15,11 @@ Amity（美容室）のアメブロ用収益記事を毎日1本と、同じテ�
 ## 毎日の手順
 1. 日付は日本時間: `DATE=$(TZ=Asia/Tokyo date +%F)`。posts/$DATE/・wp/$DATE/・inote/$DATE/ が全部あれば記事は作らず、手順11のページだけ確かめて終了し「既に存在するため作成しなかった」と報告する。posts/$DATE/ があって wp/ か inote/ がないときは、アメブロの記事には触れず、ないものだけ作る（手順8-2・8-3）
 2. `python3 scripts/update_published.py` で公開済みの一覧を新しくする（失敗しても続ける）。次を読み直す: rules/ai_affiliate.md（分かりやすさ・アフィリエイト・AI検索。2026-12-25 追加。いちばん優先）、rules/article_types.md（記事の型・クオリティ・収益の基準）、rules/writing_rules.md、rules/story_rules.md、rules/html_style.md、rules/style_analysis.md、rules/profile.json、templates/components.html、data/affiliate_links.json、data/season_calendar.md（季節のおすすめアイテム記事）、data/theme_pool.md、data/theme_history.csv、data/performance.csv、samples/ の見本
-3. **`python3 scripts/pick_plan.py` で今日の企画（曜日ごと）を見て、テーマと話の流れを1つ選ぶ**（rules/daily_plan.md を読む。2026-12-28 本人の指示。いちばん優先）。直近3本の article.html の見出しと導入を読み、同じ形にしない。前の日の続きや似た話にしない
+3. **`python3 scripts/pick_plan.py` で今日の企画（曜日ごと）を見て、テーマ・話の流れ・話し方（tone）・導入（opening）・まとめ（ending）を選ぶ**（rules/daily_plan.md を読む。2026-12-28 本人の指示。いちばん優先）。直近3本の article.html の見出しと導入を読み、同じ形にしない。前の日の続きや似た話にしない
 3-2. **使う商品を決めたら、書く前に公式サイトなどで最新の情報を調べる**（2026-12-26 本人の指示。rules/article_types.md「7.」）。data/affiliate_links.json のその商品の情報を新しくし、meta.json に product_check を書く
 4. 記事を書く（組み立ては rules/article_types.md の型ごと。悩み解決なら rules/story_rules.md。文体は rules/writing_rules.md。直近の記事と同じ構成・見出し・導入・解決策にしない）。書いたら rules/article_types.md「4. クオリティの基準」で読み直す。HTMLは templates/components.html の部品だけで組み立てる
 5. posts/$DATE/article.html（アメブロに貼る本文HTML）と posts/$DATE/meta.json を作る
-   - meta.json: `{"date","title","theme","main_keyword","category","article_type","main_fix","plan","topic","flow","fact_check":[],"search_intent","affiliate_ids":[],"sub_keywords":[],"product_check":{},"eyecatch":{}}`（article_type・plan・topic・flow・fact_check は rules/daily_plan.md と pick_plan.py のとおり、main_fix は rules/article_types.md の言葉か「知る楽しみ」）
+   - meta.json: `{"date","title","theme","main_keyword","category","article_type","main_fix","plan","topic","flow","tone","opening","ending","fact_check":[],"search_intent","affiliate_ids":[],"sub_keywords":[],"product_check":{},"eyecatch":{}}`（article_type・plan・topic・flow・tone・opening・ending・fact_check は rules/daily_plan.md と pick_plan.py のとおり、main_fix は rules/article_types.md の言葉か「知る楽しみ」）
    - `node scripts/make_eyecatch.mjs $DATE` で posts/$DATE/eyecatch.jpg を作り、Read で開いて文字切れ・重なりがないかを見る（eyecatch の書き方は rules/ai_affiliate.md「1.」）
    - 商品は登録商品から1つ以上（基本1つ、多くて2つ）。pick_plan.py の「商品の候補」から選び、直近3本と同じ商品にしない。アメブロ・WordPress・美容note で同じ商品を使う（rules/article_types.md「6.」）。合う商品がないときだけ affiliate_ids を空にし、`"no_product_reason"` に理由と追加が必要な商品の種類を書く
 6. `python3 scripts/space_lines.py $DATE` で1文ごとに1行あけてから、`python3 scripts/check_post.py $DATE` が OK になるまで直す。NG のまま保存しない

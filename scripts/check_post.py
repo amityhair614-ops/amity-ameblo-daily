@@ -47,6 +47,10 @@ SPACE_FROM = "2026-12-27"         # この日の記事から1文ごとに1行あ
 ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "美容師のNG集", "季節・行事", "美容室の使い方", "素朴な疑問",
                  "ウソ・ホント", "髪の雑学", "場面別", "タイプ診断", "お楽しみ"]  # 2行目は曜日の企画（rules/daily_plan.md）
 PLAN_FROM = "2026-12-29"  # この日の記事から曜日の企画・話題・話の流れを確かめる（2026-12-28 本人の指示）
+STYLE_FROM = "2026-12-31"  # この日の記事から話し方・導入・まとめの日替わりを確かめる（2026-12-30 本人の指示。rules/daily_plan.md「2-2.」）
+QA_COUNT = (2, 4)
+CLOSING = "是非参考にしてみてください！"
+FIXED_LINES = ("Amityの小野です。", "早速クイズです。", "※", "答えは記事の最後に", CLOSING)
 BUY_TYPES = {"選び方・比較", "商品の使い方", "季節・行事"}  # 季節・行事は季節のおすすめアイテム記事
 MAIN_FIXES = ["知る楽しみ", "乾かし方", "カット", "アイテム選び", "アイテムの使い方", "洗い方", "スタイリング", "毎日の習慣",
               "美容室での相談", "季節の対策"]
@@ -381,6 +385,47 @@ def daily_plan(date, meta):
     return ng
 
 
+def body_parts(html):
+    """日替わりにする所を本文から数える：質問の数・まとめのリスト・決まった締め・心の声の枠・「ただし」の枠・文"""
+    body = html.split("LINEにてご予約")[0]
+    matome = re.split(r">まとめ", body)[-1].split("クイズの答え")[0] if ">まとめ" in body else ""
+    lines = Paragraphs()
+    lines.feed(body)
+    return {"qa": len(re.findall(r">Q\. ?", body)),
+            "list": len(re.findall(r">\s*・|<li", matome)) >= 2,
+            "決まった締め「是非参考に〜」": CLOSING in body,
+            "黄色の枠（心の声）": "background:#fff8e9" in body,
+            "赤い枠の「ただし〜」": bool(re.search(r"background:#fff2f2[^>]*text-align:center[^>]*>\s*ただし", body)),
+            "lines": {x for x in split_sentences("".join(lines.lines)) if len(x) >= 12 and not x.startswith(FIXED_LINES)}}
+
+
+def daily_style(date, meta, html):
+    """話し方・導入・まとめが最近の記事と同じ形にならないか（rules/daily_plan.md「2-2.」）"""
+    import pick_plan as pp
+    ng = []
+    for key, (names, gap) in pp.STYLES.items():
+        v = meta.get(key)
+        if v not in names:
+            ng.append(f"meta.json の {key} が「{v}」（{'・'.join(names)} のどれか）")
+        for d, old in pp.recent(date, key, gap):
+            if v == old:
+                ng.append(f"{key}「{v}」は {d} に使ったばかり（直近{gap}本で同じにしない）")
+    now = body_parts(html)
+    if not QA_COUNT[0] <= now["qa"] <= QA_COUNT[1]:
+        ng.append(f"お客様からの質問が {now['qa']} 個（{QA_COUNT[0]}〜{QA_COUNT[1]} 個）")
+    if now["list"] != (meta.get("ending") == "やること3つ"):
+        ng.append("まとめの形が ending と合わない（点のリストは「やること3つ」の日だけ）")
+    past = [(d, body_parts((ROOT / "posts" / d / "article.html").read_text(encoding="utf-8"))) for d, _, _ in recent_posts(date, 7)]
+    if past:
+        d, old = past[0]
+        if now["qa"] == old["qa"]:
+            ng.append(f"お客様からの質問の数（{now['qa']} 個）が前の記事（{d}）と同じ。足すための質問は作らず、2〜4個の中で変える")
+        ng += [f"{k}が前の記事（{d}）にもある（2日続けて使わない）" for k in now if isinstance(now[k], bool) and k != "list" and now[k] and old[k]]
+    for d, old in past:
+        ng += [f"{d} の記事とまったく同じ文がある（言い方を変える）: {x}" for x in sorted(now["lines"] & old["lines"])]
+    return ng
+
+
 def variety(date, meta, html):
     """型・解決策・見出し・タイトルの形が直近の記事と同じにならないか（rules/article_types.md）"""
     ng, warn = [], []
@@ -411,6 +456,8 @@ def variety(date, meta, html):
         warn.append(f"見出し {len(ends)} 個のうち {ends.count('？')} 個が「？」（答えが分かる見出しを混ぜる）")
     if date >= PLAN_FROM:
         ng += daily_plan(date, meta)
+    if date >= STYLE_FROM:
+        ng += daily_style(date, meta, html)
     title = meta.get("title", "")
     if "なぜ？" in title and sum("なぜ？" in m.get("title", "") for _, m, _ in recent[:3]) >= 2:
         ng.append("タイトルの「なぜ？」が直近3本で2本以上ある（タイトルの形を変える）")

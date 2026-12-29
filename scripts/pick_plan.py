@@ -21,6 +21,13 @@ PLANS = [("ウソ？ホント？", "ウソ・ホント"), ("どっち？対決",
 FLOWS = ["答え合わせ", "勝負", "たとえ話", "時間順", "会話", "道案内", "実験", "順位", "お悩み手紙"]
 TOPIC_GAP = 7  # 同じ話題は直近7本で使わない
 FLOW_GAP = 4   # 同じ話の流れは直近4本で使わない
+# 話し方・導入・まとめの日替わり（rules/daily_plan.md「2-2.」。2026-12-30 本人の指示）
+STYLES = {
+    "tone": (["やさしい", "雑談", "きっぱり", "テンポ", "しみじみ", "じっくり", "聞き役"], 4),
+    "opening": (["場面", "言い切り", "問いかけ", "意外な事実", "道具から", "失敗あるある", "相談"], 3),
+    "ending": (["やること3つ", "ひとつだけ", "話しかけ", "早見の一言", "美容室での言い方", "余韻"], 3),
+}
+STYLE_BEFORE = {"tone": "やさしい", "opening": "場面", "ending": "やること3つ"}  # 記録がない 12/30 までの記事
 
 
 def plan_of(day):
@@ -48,7 +55,7 @@ def recent(day, key, n):
     for d in sorted((ROOT / "posts").iterdir(), reverse=True):
         if d.name < day and (d / "meta.json").exists():
             meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
-            out.append((d.name, meta.get(key) or (log.get(d.name, "") if key == "topic" else "")))
+            out.append((d.name, meta.get(key) or (log.get(d.name, "") if key == "topic" else STYLE_BEFORE.get(key, ""))))
         if len(out) == n:
             break
     return out
@@ -88,7 +95,12 @@ def main():
     print(f"{day}（{'月火水木金土日'[Date.fromisoformat(day).weekday()]}）の企画: {plan}　article_type: {a_type}")
     print("最近の話題（使わない）: " + "、".join(t for _, t in recent(day, "topic", TOPIC_GAP) if t))
     flows = [f for _, f in recent(day, "flow", FLOW_GAP) if f]
-    print("選べる話の流れ: " + "、".join(f for f in FLOWS if f not in flows) + "\n")
+    print("選べる話の流れ: " + "、".join(f for f in FLOWS if f not in flows))
+    for key, label in (("tone", "話し方"), ("opening", "導入"), ("ending", "まとめ")):
+        names, gap = STYLES[key]
+        used = {v for _, v in recent(day, key, gap)}
+        print(f"選べる{label}（{key}）: " + "、".join(x for x in names if x not in used))
+    print()
     rows = options(day)
     good = [t for t in rows if not t["ng"]]
     for n, t in enumerate(rows, 1):
