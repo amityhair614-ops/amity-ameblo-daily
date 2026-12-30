@@ -8,7 +8,7 @@ import csv
 import json
 import sys
 from datetime import date as Date
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -30,6 +30,19 @@ STYLES = {
 STYLE_BEFORE = {"tone": "やさしい", "opening": "場面", "ending": "やること3つ"}  # 記録がない 12/30 までの記事
 
 
+# 検索に出るまで日にちがかかるので、季節のテーマは少し先の月で選ぶ（2026-12-31。初詣の記事を大みそかに出して遅かった）
+LEAD_DAYS = 14
+
+
+def in_season(t, today):
+    """月だけのテーマは LEAD_DAYS 日先の月で見る。「12-10〜01-05」と書いた行事は、その期間だけ"""
+    if t["window"]:
+        a, b = t["window"]
+        d = today.strftime("%m-%d")
+        return a <= d <= b if a <= b else d >= a or d <= b
+    return not t["months"] or (today + timedelta(days=LEAD_DAYS)).month in t["months"]
+
+
 def plan_of(day):
     return PLANS[Date.fromisoformat(day).weekday()]
 
@@ -41,6 +54,9 @@ def load_plans():
         parts = [p.strip() for p in line.split("｜")]
         if len(parts) == len(keys) and parts[0] in {p for p, _ in PLANS}:
             r = dict(zip(keys, parts))
+            r["window"] = tuple(r["months"].split("〜")) if "〜" in r["months"] else None
+            if r["window"]:
+                r["months"] = "-"
             r["months"] = set() if r["months"] == "-" else {int(m) for m in r["months"].split(",")}
             r["products"] = [p for p in r["products"].split(";") if p]
             rows.append(r)
@@ -73,7 +89,7 @@ def options(day):
     published = pt.load_csv("published_posts.csv")
     rows = []
     for i, t in enumerate(r for r in load_plans() if r["plan"] == plan and r["main_keyword"] not in used):
-        if t["months"] and today.month not in t["months"]:
+        if not in_season(t, today):
             continue
         t["ok_products"] = pt.rank_products(t["products"], links, group, ago, (), {today.month})
         t["ng"] = ([f"話題「{t['topic']}」は直近{TOPIC_GAP}本で使った"] if t["topic"] in topics else []) \
@@ -84,7 +100,7 @@ def options(day):
         t["published"] = pt.published_same(t["main_keyword"], published)
         # 使える順 → 公開済みが似ていない → 書ける時期が短いもの → 商品がしばらく出ていない順 → 並び順
         rest = max((ago.get(group[p], 99) for p in t["ok_products"]), default=0)
-        t["sort"] = (len(t["ng"]) > 0, bool(t["published"]), len(t["months"]) or 99, -rest, i)
+        t["sort"] = (len(t["ng"]) > 0, bool(t["published"]), 1 if t["window"] else len(t["months"]) or 99, -rest, i)
         rows.append(t)
     return sorted(rows, key=lambda t: t["sort"])
 

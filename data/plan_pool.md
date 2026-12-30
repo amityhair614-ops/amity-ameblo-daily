@@ -4,7 +4,7 @@
 
 - 使い方は rules/daily_plan.md。`python3 scripts/pick_plan.py` が今日の企画のテーマを選んで出す
 - 1行1テーマ：「企画｜話題｜カテゴリ｜メインキーワード｜話の中身｜月｜商品の候補 id」
-- 月は書いてよい月（`-` はいつでも。`12,1` のように並べる）。商品は data/affiliate_links.json の登録商品だけで、アメブロ・WordPress・美容note で同じものを使う
+- 月は時期の合う月（`-` はいつでも。`12,1` のように並べる。検索に出るまでの日にちを見て、14日先の月で選ばれる）。日が決まった行事は、記事を出してよい期間を `12-05〜12-25` のように書き、行事の5日前までに終わらせる（3週間くらい前から）。商品は data/affiliate_links.json の登録商品だけで、アメブロ・WordPress・美容note で同じものを使う
 - 話の中身は「書くことの向き」。事実は書く日に調べて確かめる。確かめられないことは書かない
 
 ## 月：ウソ？ホント？
@@ -41,14 +41,14 @@
 髪のふしぎ｜写真｜ダメージ｜写真 髪 広がって見える なぜ｜鏡では平気なのに、写真だと髪が広がって見えるのはなぜ？ 鏡で見えない横と後ろ・光で浮く短い毛の話｜-｜napla-n-polish-oil;loa-the-balm
 
 ## 木：こんな日どうする？
-こんな日どうする？｜お出かけ・神社｜スタイリング｜初詣 髪型 寒い 日｜外で長く並ぶ初詣の日。マフラー・上着のえり・帽子・風、4つの相手に負けない髪の決め方と、写真をとる前の10秒｜12,1｜loa-the-balm;link-original-hair-balm-997;refa-heart-brush
+こんな日どうする？｜お出かけ・神社｜スタイリング｜初詣 髪型 寒い 日｜外で長く並ぶ初詣の日。マフラー・上着のえり・帽子・風、4つの相手に負けない髪の決め方と、写真をとる前の10秒｜12-05〜12-25｜loa-the-balm;link-original-hair-balm-997;refa-heart-brush
 こんな日どうする？｜旅行・温泉｜スタイリング｜温泉 髪 まとめ方 長い髪｜旅館の大浴場。お湯につけないまとめ方、落ちてくる後ろの毛、湯上がりの順番。旅行に持っていく髪の道具は何個？｜12,1,2,3,10,11｜imabari-towel-hairband;lovechrome-pg-tsuki-premium;loa-the-balm
 こんな日どうする？｜移動の日｜スタイリング｜新幹線 バス 後頭部 髪 つぶれる｜長い移動で後ろがぺたんこ。座席にもたれる前・着く10分前・着いてからの3回で直す。帰省や旅行の日に｜12,1,4,5,7,8｜refa-heart-brush;pokemon-hairband;loretta-hard-jelly
-こんな日どうする？｜写真｜スタイリング｜証明写真 髪型 前髪 直し方｜証明写真の日。耳・まゆ・えりまわりの3か所だけ先に決める。撮る直前に手だけでできる直し方｜1,2,3,4｜loa-the-balm;lovechrome-pg-tsuki-premium;napla-n-polish-oil
+こんな日どうする？｜写真｜スタイリング｜証明写真 髪型 前髪 直し方｜証明写真の日。耳・まゆ・えりまわりの3か所だけ先に決める。撮る直前に手だけでできる直し方｜01-01〜04-10｜loa-the-balm;lovechrome-pg-tsuki-premium;napla-n-polish-oil
 こんな日どうする？｜推し活｜スタイリング｜ライブ 髪型 崩れない 後ろの人｜ライブの日。最後まで動いてもくずれず、後ろの人の邪魔にもならない結ぶ位置。汗をかいたあとの帰り道まで｜-｜link-original-hair-balm-997;loa-the-balm;diane-dry-shampoo-rakuten
 こんな日どうする？｜寝坊｜スタイリング｜寝坊 髪 5分 朝｜起きたら出る5分前。直すのはどこか1か所だけ、と決めるならどこ？ 残り5分・3分・1分でやることを変える｜-｜diane-dry-shampoo-rakuten;refa-heart-brush;napla-n-polish-oil
-こんな日どうする？｜雪とスキー｜スタイリング｜スキー スノボ 髪型 ヘルメット｜ゲレンデの日。ヘルメットやニット帽に入る結び方・ぬれた髪・お昼に帽子をぬぐ瞬間｜1,2｜link-original-hair-balm-997;loa-care-oil;lovechrome-k24gp-tsuki-gold
-こんな日どうする？｜花粉｜頭皮｜花粉 髪 つく 家に入る前｜髪は花粉を家に運ぶ？ 玄関の前・洗面所・枕の3か所でできること｜2,3,4｜uka-scalp-brush-kenzan;s-heart-s-scalp-brush;refa-ion-care-brush-premium
+こんな日どうする？｜雪とスキー｜スタイリング｜スキー スノボ 髪型 ヘルメット｜ゲレンデの日。ヘルメットやニット帽に入る結び方・ぬれた髪・お昼に帽子をぬぐ瞬間｜12-01〜02-05｜link-original-hair-balm-997;loa-care-oil;lovechrome-k24gp-tsuki-gold
+こんな日どうする？｜花粉｜頭皮｜花粉 髪 つく 家に入る前｜髪は花粉を家に運ぶ？ 玄関の前・洗面所・枕の3か所でできること｜01-20〜03-31｜uka-scalp-brush-kenzan;s-heart-s-scalp-brush;refa-ion-care-brush-premium
 こんな日どうする？｜メガネとマスク｜スタイリング｜メガネ マスク 耳 髪 はねる｜メガネとマスクとイヤホンで耳のまわりが大渋滞。かける順番と、耳にかける髪の量｜-｜napla-n-polish-oil;refa-heart-brush;loretta-hard-jelly
 こんな日どうする？｜風の日｜スタイリング｜風の日 リップ 髪 くっつく｜風が吹くたびにリップへ髪がくっつく日。くっつくのは顔まわりの短い毛。留める場所と少しだけまとめる方法｜-｜link-original-hair-balm-997;loa-the-balm
 こんな日どうする？｜結んだ髪｜スタイリング｜ヘアゴム 跡 仕事帰り ほどく｜仕事のあとに髪をほどきたいのに跡がくっきり。跡がつきにくい結び方と、外でできる直し方｜-｜wella-ultime-repair-mist;refa-heart-brush
@@ -76,10 +76,10 @@
 髪タイプ診断｜髪の太さ｜ボリューム｜髪 太い 細い 見分け方 診断｜自分の髪は太い？ 細い？ 1本を指でまわす・丸めてはなす・結んだ束の太さで調べる。量が多いことと太いことは別の話｜-｜sublimic-adenovital;lucicare-treatment-foam;retouch-wax-wave
 
 ## 日：お楽しみ・ごほうび
-お楽しみ・ごほうび｜新しい年｜美容室｜新年 髪 目標｜新しい年に髪で1つだけ始めるなら？ 続かない目標と続く目標のちがい。「やめること」を決める目標の作り方｜1｜refa-ail-brush;1dk-hair-oil;uka-scalp-brush-kenzan
+お楽しみ・ごほうび｜新しい年｜美容室｜新年 髪 目標｜新しい年に髪で1つだけ始めるなら？ 続かない目標と続く目標のちがい。「やめること」を決める目標の作り方｜12-20〜01-08｜refa-ail-brush;1dk-hair-oil;uka-scalp-brush-kenzan
 お楽しみ・ごほうび｜道具のお手入れ｜スタイリング｜ヘアブラシ 掃除 やり方｜ブラシにたまる灰色のほこりの正体は？ 日曜の10分ブラシ掃除。洗っていいもの・水がだめなもの（商品の説明を先に見る）｜-｜lovechrome-k24gp-tsuki-gold;refa-ail-brush;refa-ion-care-brush-premium;refa-heart-brush
 お楽しみ・ごほうび｜アレンジ｜スタイリング｜ひとつ結び おしゃれ 簡単｜いつものひとつ結びを、結び直さずに変える3つの遊び方。ゴムをかくす・結ぶ高さをかえる・顔まわりを残す｜-｜link-original-hair-balm-997;loa-the-balm;napla-n-polish-oil
-お楽しみ・ごほうび｜贈りもの｜ギフト｜バレンタイン 友達 ヘアケア プレゼント｜チョコのかわりに髪のもの？ 友達・家族・自分用の3人に、重くならない贈り方。渡すときの短いひと言つき｜2｜refa-heart-brush;track-oil-earl-grey;pokemon-hairband;careness-jewel-shampoo-treatment
+お楽しみ・ごほうび｜贈りもの｜ギフト｜バレンタイン 友達 ヘアケア プレゼント｜チョコのかわりに髪のもの？ 友達・家族・自分用の3人に、重くならない贈り方。渡すときの短いひと言つき｜01-10〜02-03｜refa-heart-brush;track-oil-earl-grey;pokemon-hairband;careness-jewel-shampoo-treatment
 お楽しみ・ごほうび｜休日のお風呂｜頭皮｜休日 お風呂 頭 気持ちいい｜頭がこった日曜の夜に、お風呂で3分。力を入れない頭皮ブラシの動かし方と、音楽1曲ぶんのごほうび時間｜-｜s-heart-s-scalp-brush;uka-scalp-brush-kenzan;refa-ion-care-brush-premium
 お楽しみ・ごほうび｜小物の話｜スタイリング｜ヘアバンド 大人 使い方 洗顔 以外｜洗顔だけじゃもったいない？ ヘアバンドの使い道5つ。メイク・料理・そうじ・湯上がり・おうちの日｜-｜pokemon-hairband;imabari-towel-hairband
 お楽しみ・ごほうび｜メイクの話｜メイク｜前髪 ファンデーション つく 防ぐ｜ていねいにメイクしたのに前髪がぺたっ。髪とメイクの順番を入れかえてみる休日の実験（髪の話が中心。肌への効果は書かない）｜-｜spicare-v3-foundation

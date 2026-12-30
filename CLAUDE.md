@@ -14,7 +14,7 @@ Amity（美容室）のアメブロ用収益記事を毎日1本と、同じテ�
 
 ## 毎日の手順
 1. 日付は日本時間: `DATE=$(TZ=Asia/Tokyo date +%F)`。posts/$DATE/・wp/$DATE/・inote/$DATE/ が全部あれば記事は作らず、手順11のページだけ確かめて終了し「既に存在するため作成しなかった」と報告する。posts/$DATE/ があって wp/ か inote/ がないときは、アメブロの記事には触れず、ないものだけ作る（手順8-2・8-3）
-2. `python3 scripts/update_published.py` で公開済みの一覧を新しくする（失敗しても続ける）。次を読み直す: rules/ai_affiliate.md（分かりやすさ・アフィリエイト・AI検索。2026-12-25 追加。いちばん優先）、rules/article_types.md（記事の型・クオリティ・収益の基準）、rules/writing_rules.md、rules/story_rules.md、rules/html_style.md、rules/style_analysis.md、rules/profile.json、templates/components.html、data/affiliate_links.json、data/season_calendar.md（季節のおすすめアイテム記事）、data/theme_pool.md、data/theme_history.csv、data/performance.csv、samples/ の見本
+2. `python3 scripts/update_published.py` で公開済みの一覧を新しくする（失敗しても続ける）。続けて `python3 scripts/update_wp_published.py` と `python3 scripts/check_live.py`（公開ページの見回り。2026-12-31 本人の指示。失敗しても続ける）を動かし、「要確認」を手順12の報告に書く。次を読み直す: rules/ai_affiliate.md（分かりやすさ・アフィリエイト・AI検索。2026-12-25 追加。いちばん優先）、rules/article_types.md（記事の型・クオリティ・収益の基準）、rules/writing_rules.md、rules/story_rules.md、rules/html_style.md、rules/style_analysis.md、rules/profile.json、templates/components.html、data/affiliate_links.json、data/season_calendar.md（季節のおすすめアイテム記事）、data/theme_pool.md、data/theme_history.csv、data/performance.csv、samples/ の見本
 3. **`python3 scripts/pick_plan.py` で今日の企画（曜日ごと）を見て、テーマ・話の流れ・話し方（tone）・導入（opening）・まとめ（ending）を選ぶ**（rules/daily_plan.md を読む。2026-12-28 本人の指示。いちばん優先）。直近3本の article.html の見出しと導入を読み、同じ形にしない。前の日の続きや似た話にしない
 3-2. **使う商品を決めたら、書く前に公式サイトなどで最新の情報を調べる**（2026-12-26 本人の指示。rules/article_types.md「7.」）。data/affiliate_links.json のその商品の情報を新しくし、meta.json に product_check を書く
 4. 記事を書く（組み立ては rules/article_types.md の型ごと。悩み解決なら rules/story_rules.md。文体は rules/writing_rules.md。直近の記事と同じ構成・見出し・導入・解決策にしない）。書いたら rules/article_types.md「4. クオリティの基準」で読み直す。HTMLは templates/components.html の部品だけで組み立てる
@@ -32,7 +32,7 @@ Amity（美容室）のアメブロ用収益記事を毎日1本と、同じテ�
 11. コピー用ページを**3つとも**更新する（2026-12-29 本人の指示。Artifacts の一覧にアメブロ・ワードプレス・美容note が別々に並ぶ）。data/copy_page.json のそれぞれの url を Artifact の read で読み、次のファイルをその url に publish する（新しい url を作らない・タイトルを変えない）
     - `url` ← copy/index.html ／ `wordpress_url` ← copy/wordpress.html ／ `inote_url` ← copy/inote.html
     - その日の記事が既にそろっていて作らなかった日も、ページの一番上が今日の日付でなければ更新する。1つ失敗しても残りは続け、どれが失敗したかを報告する
-12. origin/main に posts/$DATE/article.html と meta.json があることを確認できたときだけ「成功」と報告する（WordPress版は wp/$DATE/article.html、美容note用は inote/$DATE/article.txt も確認し、それぞれタイトルと「成功／失敗」を続けて書く。タイトル・記事の型・テーマ・使った商品と商品名を置いた回数・コピー用ページ3つのURL。商品が無かったときは「追加が必要な商品」も。url が空の商品を使ったときは「Ameba Pick のリンク確認が必要」も。商品の情報で新しく分かったこと・確認できなかったことも1行で。facts_level が「名前から分かる種類だけ」の商品を使ったときは「特徴が未確認の商品」も）
+12. 報告の最初に、check_live.py の「要確認」を1行ずつ書く（どの記事の何が抜けているか・公開ページのURL。無ければ書かない）。origin/main に posts/$DATE/article.html と meta.json があることを確認できたときだけ「成功」と報告する（WordPress版は wp/$DATE/article.html、美容note用は inote/$DATE/article.txt も確認し、それぞれタイトルと「成功／失敗」を続けて書く。タイトル・記事の型・テーマ・使った商品と商品名を置いた回数・コピー用ページ3つのURL。商品が無かったときは「追加が必要な商品」も。url が空の商品を使ったときは「Ameba Pick のリンク確認が必要」も。商品の情報で新しく分かったこと・確認できなかったことも1行で。facts_level が「名前から分かる種類だけ」の商品を使ったときは「特徴が未確認の商品」も）
 
 ## 失敗したとき
 - 途中で止まったら logs/failures.md に「日付・止まった手順・理由」を追記して push し、「失敗」と報告する

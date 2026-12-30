@@ -58,6 +58,7 @@ details summary {{ cursor:pointer; color:var(--sub); font-size:14px; }}
   <div class="msg" id="msg"></div>
   <button id="copyPlain" class="sub">うまく貼れないとき：イラストなしの本文をコピー</button>
   <textarea id="src" readonly></textarea>
+  <div class="meta" id="items"></div>
 </div>
 <div class="card" id="descCard">
   <div class="title">検索に出る説明文</div>
@@ -93,7 +94,7 @@ function tab(k) {{
   [$('eyeT').textContent, $('eyeM').textContent, $('hint').textContent] = TEXT[k];
   if (POSTS.length) show(0); else $('t').textContent = 'まだ記事がありません';
 }}
-function show(i) {{ const p = POSTS[i]; $('t').textContent = p.title; $('m').textContent = p.date + '・' + p.theme; $('src').value = p.html; $('pv').innerHTML = p.preview || p.html; $('img2').hidden = !p.image2; if (p.image2) $('img2').src = p.image2; $('msg').textContent = $('msg2').textContent = $('msg3').textContent = ''; $('copyPlain').hidden = !p.plain; $('copyPrompt').hidden = !p.prompt; $('descCard').hidden = !p.desc; $('desc').textContent = p.desc; $('eye').hidden = !p.image; if (p.image) $('img').src = p.image; }}
+function show(i) {{ const p = POSTS[i]; $('t').textContent = p.title; $('m').textContent = p.date + '・' + p.theme; $('src').value = p.html; $('pv').innerHTML = p.preview || p.html; $('img2').hidden = !p.image2; if (p.image2) $('img2').src = p.image2; $('msg').textContent = $('msg2').textContent = $('msg3').textContent = ''; $('items').hidden = !p.items; $('items').textContent = '投稿の前に確認：商品のリンクを入れましたか？　' + p.items; $('copyPlain').hidden = !p.plain; $('copyPrompt').hidden = !p.prompt; $('descCard').hidden = !p.desc; $('desc').textContent = p.desc; $('eye').hidden = !p.image; if (p.image) $('img').src = p.image; }}
 async function copy(text, label) {{
   try {{ await navigator.clipboard.writeText(text); $('msg').textContent = label + 'をコピーしました'; return; }} catch (e) {{}}
   const ta = $('src'); const keep = ta.value; ta.value = text; ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
@@ -125,6 +126,12 @@ def with_image(text, meta, path):
     return text.replace(mark, mark + "\n" + img)
 
 
+def items(meta):
+    """その記事の商品名（リンクの入れ忘れを防ぐ表示。2026-12-31）"""
+    links = json.loads((ROOT / "data/affiliate_links.json").read_text(encoding="utf-8"))["links"]
+    return "／".join(p["display_name"] for p in links if p["id"] in meta.get("affiliate_ids", []))
+
+
 def load(folder, kind):
     posts, base = [], ROOT / folder
     for d in sorted(base.iterdir(), reverse=True) if base.exists() else []:
@@ -138,7 +145,7 @@ def load(folder, kind):
             prompt = PROMPT.format(scene=e.get("scene", ""), main=" ".join(e.get("main", [])), sub=" ".join(e.get("sub", [])))
             plain = a.read_text(encoding="utf-8").strip()
             full = with_image(plain, meta, d / "image.jpg") if kind == "w" else plain
-            posts.append({"kind": kind, "plain": plain if full != plain else "", "desc": meta.get("description", ""), "image": image, "prompt": prompt if e.get("scene") else "", "date": meta["date"], "title": meta["title"], "theme": meta.get("theme") or meta.get("angle", ""),
+            posts.append({"kind": kind, "items": items(meta), "plain": plain if full != plain else "", "desc": meta.get("description", ""), "image": image, "prompt": prompt if e.get("scene") else "", "date": meta["date"], "title": meta["title"], "theme": meta.get("theme") or meta.get("angle", ""),
                           "html": full})
         if len(posts) == KEEP:
             break
@@ -156,7 +163,7 @@ def load_inote():
             meta = json.loads(m.read_text(encoding="utf-8"))
             text = a.read_text(encoding="utf-8").strip().partition("\n")[2].strip()
             show = len(posts) < IMAGE_KEEP
-            posts.append({"kind": "n", "desc": "", "prompt": "", "date": meta["date"], "title": meta["title"], "theme": meta.get("angle", ""),
+            posts.append({"kind": "n", "items": items(meta), "desc": "", "prompt": "", "date": meta["date"], "title": meta["title"], "theme": meta.get("angle", ""),
                           "image": png(d / "eyecatch.png") if show else "", "image2": png(d / "table.png") if show else "",
                           "html": text, "preview": html.escape(text).replace("\n", "<br>")})
         if len(posts) == KEEP:
