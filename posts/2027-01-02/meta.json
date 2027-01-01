@@ -1,0 +1,50 @@
+{
+  "date": "2027-01-02",
+  "title": "シャンプーの見直し診断｜続ける？かえる？頭皮・根元・毛先の3か所に点数をつける",
+  "theme": "今使っているシャンプーを続けるかかえるかを、洗った夜の頭皮・次の日の夕方の根元・すすいだ直後の毛先の3か所に2点ずつつけて決める（5点以上は続ける、3〜4点は洗い方だけ直す、2点以下でかえる。毛先だけ低いときはアイロンの熱を疑う、シャンプーとトリートメントは同時にかえない）。11/22の洗う成分のちがい・12/10の細い髪のシャンプー選びとは別に、買いかえる前の採点に絞る",
+  "main_keyword": "シャンプー 見直し 診断",
+  "category": "シャンプー",
+  "article_type": "タイプ診断",
+  "main_fix": "アイテム選び",
+  "plan": "髪タイプ診断",
+  "topic": "シャンプー選び",
+  "flow": "実験",
+  "tone": "きっぱり",
+  "opening": "言い切り",
+  "ending": "早見の一言",
+  "fact_check": [
+    {
+      "claim": "頭皮のつっぱり・べたつき・かゆみやフケは、シャンプーが合っているかを見直す目安になる（検索結果の抜粋で確認。ページは直接開けていない）",
+      "url": "https://news.livedoor.com/article/detail/14002219/"
+    }
+  ],
+  "search_intent": "今のシャンプーが自分に合っているか、買いかえるべきかを自分で判断したい",
+  "affiliate_ids": [
+    "tsururincho-shampoo-treatment"
+  ],
+  "sub_keywords": [
+    "シャンプー 合ってるか 確認",
+    "シャンプー 変える タイミング",
+    "シャンプー 合わない サイン"
+  ],
+  "product_check": {
+    "tsururincho-shampoo-treatment": {
+      "date": "2027-01-02",
+      "urls": [
+        "https://shop.kaminidoramawo.jp/shop/faq",
+        "https://shop.kaminidoramawo.jp/shop/information/howto-tururincyo1",
+        "https://shop.kaminidoramawo.jp/shop/products/tr_shtr_reg_ver1_b_set_sub"
+      ],
+      "result": "公式ショップの検索結果で、トリートメントは水を切らず中間から毛先につけてすぐ流すこと、シャンプーは泡立てて約3分おいてからすすぐ案内、レギュラーのほかにSARARITO・ブースターなどの種類があることを確認。公式ショップに【NEW】と付いたセットがある。販売終了の情報は見つからず。ページは直接開けていない"
+    }
+  },
+  "eyecatch": {
+    "main": [
+      "今のシャンプー",
+      "続ける？かえる？"
+    ],
+    "sub": [
+      "3か所の点数で決める"
+    ]
+  }
+}
