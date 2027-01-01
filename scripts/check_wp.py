@@ -125,6 +125,8 @@ def check(date):
 
     # 商品（名前だけ。その日のアメブロと同じ商品から選ぶ）
     products = cp.load_products()
+    if date >= cp.PACE_FROM:
+        ng += cp.pace(date, body)
     named = {p["id"]: text.count(p["display_name"]) for p in products if p["display_name"] in text}
     if set(named) != set(meta.get("affiliate_ids", [])):
         ng.append(f"meta.json の affiliate_ids が本文の商品名と一致しない（本文: {sorted(named)}）")

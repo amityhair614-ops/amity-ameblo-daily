@@ -8,6 +8,7 @@
 - 話の中身は「書くことの向き」。事実は書く日に調べて確かめる。確かめられないことは書かない
 
 ## 月：ウソ？ホント？
+ウソ？ホント？｜成人式｜ショート｜成人式 前髪 いつ切る 前日｜「前の日に前髪を整えておく」は本当にいい？ 切りすぎたら戻せないので1週間くらい前まで。前の日から当日の朝にすることは短く。12/26に書いた前日の洗い方・セットの話はくり返さない｜01-04〜01-04｜refa-heart-brush;imabari-towel-hairband;lovechrome-k24gp-tsuki-gold
 ウソ？ホント？｜食べもの｜白髪｜わかめ 髪 黒くなる 本当｜わかめや海苔を食べると髪は黒くなる？ よく聞く話を確かめる。食べて黒くなるとは言えないこと、ではなぜそう言われたのか、今ある白髪を目立たせない方法｜-｜lpurupuru-color-treatment
 ウソ？ホント？｜とかす道具｜ダメージ｜髪 100回 とかす 本当｜「毎晩100回とかすとツヤが出る」は今も正しい？ 回数より先に見るのはからまり。やめどきの見分け方｜-｜refa-ail-brush;lovechrome-k24gp-tsuki-gold;refa-heart-brush
 ウソ？ホント？｜帽子｜頭皮｜帽子 薄毛 なる 本当｜毎日帽子をかぶると薄くなる？ 帽子そのものと、蒸れたまま過ごすことを分けて考える。脱いだあとにすること｜11,12,1,2,6,7,8｜careness-scalp-mist-rakuten;hairtime-ses-107d-plus-cura;uka-scalp-brush-kenzan
@@ -18,6 +19,7 @@
 ウソ？ホント？｜前髪｜スタイリング｜前髪 毎日 上げる 薄くなる 本当｜ヘアバンドやピンで毎日前髪を上げると生え際によくない？ 気をつけたいのは引っぱる強さと時間｜-｜imabari-towel-hairband;pokemon-hairband
 
 ## 火：どっち？対決
+どっち？対決｜髪のうるおい｜トリートメント｜ヘアオイル ヘアミルク どっち 乾燥｜乾燥する冬の毛先にはオイル？ ミルク（乳液タイプ）？ 手ざわり・重さ・つける時・髪の太さの短い4回戦。両方いらない人も書く。12/05・12/20の乾燥の原因の話はくり返さない｜01-05〜01-31｜rekera-emulsion-amazon;loa-care-oil;olaplex-no6;kerastase-huile-chronologiste
 どっち？対決｜とかす道具｜スタイリング｜ヘアブラシ コーム どっち｜ブラシとコームの1本勝負。朝・お風呂あがり・外出先・からまった時の4回戦で決める｜-｜refa-heart-brush;lovechrome-pg-tsuki-premium;lovechrome-k24gp-tsuki-gold;refa-ail-brush
 どっち？対決｜つけるもの｜スタイリング｜LOA オイル ケアオイル 違い｜本人が指定したテーマ。LOA THE OIL（透明のボトル・乾いた髪の仕上げ）と LOA THE OIL CARE（ピンクのボトル・乾かす前）を買い間違えないための見分け方と、1本だけならどっち（loa-oil と loa-care-oil の2つで書く）｜-｜loa-oil;loa-care-oil
 どっち？対決｜アイロンの話｜スタイリング｜コテ ストレートアイロン 1本だけ どっち｜最初の1本を買うならどっち？ 巻く・のばす・前髪・後頭部の4つの場面で比べる。片方でもう片方の仕上がりはどこまでできる？｜-｜chemistry-straight-iron
@@ -67,6 +69,7 @@
 美容室のうら側｜子どもの髪｜美容室｜子ども 美容室 泣く 準備｜子どもの初めての美容室。前の日・着く前・いすに座ってからの準備。泣いても大丈夫な理由（店の決まりや約束は書かない）｜-｜pokemon-hairband;refa-heart-brush
 
 ## 土：髪タイプ診断
+髪タイプ診断｜頭皮のうるおい｜頭皮｜頭皮 乾燥 フケ タイプ 診断｜粉っぽい・ベタッとする・つっぱるだけ、の3タイプに短い質問で分ける。タイプごとに今夜することを1つずつ。かゆみや赤みが続くときは皮膚科へ。12/17の頭皮乾燥の対策はくり返さない｜01-09〜02-20｜careness-scalp-mist-rakuten;careness-scalp-mist-amazon;scalp-d-medicated-shampoo
 髪タイプ診断｜朝の性格｜スタイリング｜朝 髪 セット タイプ 診断｜朝の髪、あなたは何タイプ？「1か所だけ気になる型」「全部やり直したい型」「何もしない型」「出る直前にあわてる型」。タイプ別にやめていいこと｜-｜1dk-hair-oil;napla-n-polish-oil;refa-heart-brush;loretta-hard-jelly
 髪タイプ診断｜とかす道具｜ダメージ｜ヘアブラシ 合う 診断｜5つの質問で分かる、あなたに合うブラシ。道順をたどる形の診断。今のブラシが合っていない時のサイン｜-｜refa-ion-care-brush-premium;refa-ail-brush;lovechrome-k24gp-tsuki-gold;refa-heart-brush
 髪タイプ診断｜においと香り｜トリートメント｜ヘアケア 香り 診断｜好きな飲みもの・部屋・季節で選ぶ、髪の香り診断。香りが苦手な人のタイプも用意する｜-｜track-oil-earl-grey;sinn-purete-multi-benefit-oil;careness-jewel-shampoo-treatment

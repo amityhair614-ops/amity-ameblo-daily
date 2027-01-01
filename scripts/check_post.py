@@ -49,6 +49,12 @@ ARTICLE_TYPES = ["悩み解決", "選び方・比較", "商品の使い方", "�
 PLAN_FROM = "2026-12-29"  # この日の記事から曜日の企画・話題・話の流れを確かめる（2026-12-28 本人の指示）
 STYLE_FROM = "2026-12-31"  # この日の記事から話し方・導入・まとめの日替わりを確かめる（2026-12-30 本人の指示。rules/daily_plan.md「2-2.」）
 QA_COUNT = (2, 4)
+PACE_FROM = "2027-01-02"   # この日の記事からテンポの日を確かめる（2027-01-01 本人の指示。rules/daily_plan.md「2-3.」）
+# 1つの見出しの下へ書く文の数（ふつうの見出し, 商品を出す見出し）と、記事の長さ（LINE より前の字数）。長すぎず短すぎず
+MAX_FAST, MAX_SLOW = (6, 8), (8, 10)
+MID_LENGTH = (1600, 2300)
+MOIST = re.compile(r"保湿|乾燥|うるおい")
+MAX_MOIST = 12
 CLOSING = "是非参考にしてみてください！"
 FIXED_LINES = ("Amityの小野です。", "早速クイズです。", "※", "答えは記事の最後に", CLOSING)
 BUY_TYPES = {"選び方・比較", "商品の使い方", "季節・行事"}  # 季節・行事は季節のおすすめアイテム記事
@@ -399,6 +405,27 @@ def body_parts(html):
             "lines": {x for x in split_sentences("".join(lines.lines)) if len(x) >= 12 and not x.startswith(FIXED_LINES)}}
 
 
+def pace(date, html):
+    """1つの見出しの下の文（枠・表の中は数えない）と、記事全体の長さ"""
+    import pick_plan as pp
+    ng, limits = [], MAX_FAST if pp.plan_of(date)[0] in pp.FAST_PLANS else MAX_SLOW
+    product_names = [p["display_name"] for p in load_products()]
+    size = len(plain(html.split("LINEにてご予約")[0]))
+    if not MID_LENGTH[0] <= size <= MID_LENGTH[1]:
+        ng.append(f"記事が {size} 字（{MID_LENGTH[0]}〜{MID_LENGTH[1]} 字。長いときは同じ話をけずり、短いときは具体的な場面や見分け方を足す）")
+    for part in re.split(r"(?=<h3)", html.split("LINEにてご予約")[0])[1:]:
+        head = plain(re.search(r"<h3[^>]*>(.*?)</h3>", part, re.S)[1])
+        if head.startswith(H3_FIXED):
+            continue
+        p = Paragraphs()
+        p.feed("<div>" + part)
+        n = sum(len(split_sentences(t)) for k, t in p.items if k == "p")
+        limit = limits[any(x in part for x in product_names)]
+        if n > limit:
+            ng.append(f"「{head[:20]}」の下が {n} 文（{limit} 文まで。けずるか、見出しを分けて次へ進む）")
+    return ng
+
+
 def daily_style(date, meta, html):
     """話し方・導入・まとめが最近の記事と同じ形にならないか（rules/daily_plan.md「2-2.」）"""
     import pick_plan as pp
@@ -458,6 +485,18 @@ def variety(date, meta, html):
         ng += daily_plan(date, meta)
     if date >= STYLE_FROM:
         ng += daily_style(date, meta, html)
+    if date >= PACE_FROM:
+        import pick_plan as pp
+        if pp.plan_of(date)[0] in pp.FAST_PLANS:
+            if meta.get("tone") in pp.SLOW_TONES:
+                ng.append(f"さくさくの日に tone「{meta['tone']}」は使わない")
+        ng += pace(date, html)
+        s = pp.scheduled(date)
+        if s and s["main_keyword"] != meta.get("main_keyword"):
+            warn.append(f"本人と決めた予定「{s['main_keyword']}」と違うテーマ（書けない理由を報告に書く）")
+        n = len(MOIST.findall(plain(html.split("LINEにてご予約")[0])))
+        if n > MAX_MOIST:
+            warn.append(f"「保湿・乾燥・うるおい」が合わせて {n} 回（しつこくなる。{MAX_MOIST} 回くらいまでに減らす）")
     title = meta.get("title", "")
     if "なぜ？" in title and sum("なぜ？" in m.get("title", "") for _, m, _ in recent[:3]) >= 2:
         ng.append("タイトルの「なぜ？」が直近3本で2本以上ある（タイトルの形を変える）")

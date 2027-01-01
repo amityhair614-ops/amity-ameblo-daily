@@ -43,6 +43,22 @@ def in_season(t, today):
     return not t["months"] or (today + timedelta(days=LEAD_DAYS)).month in t["months"]
 
 
+# 短い話が次々に流れてくる日（週4日。2027-01-01 本人の指示。rules/daily_plan.md「2-3.」）
+FAST_PLANS = {"ウソ？ホント？", "どっち？対決", "こんな日どうする？", "髪タイプ診断"}
+SLOW_TONES = {"しみじみ", "じっくり"}
+
+
+def scheduled(day):
+    """本人と決めた予定（data/schedule.csv）の main_keyword とメモ。なければ None"""
+    path = ROOT / "data/schedule.csv"
+    if path.exists():
+        with path.open(encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["date"] == day:
+                    return r
+    return None
+
+
 def plan_of(day):
     return PLANS[Date.fromisoformat(day).weekday()]
 
@@ -114,8 +130,12 @@ def main():
     print("選べる話の流れ: " + "、".join(f for f in FLOWS if f not in flows))
     for key, label in (("tone", "話し方"), ("opening", "導入"), ("ending", "まとめ")):
         names, gap = STYLES[key]
-        used = {v for _, v in recent(day, key, gap)}
+        used = {v for _, v in recent(day, key, gap)} | (SLOW_TONES if key == "tone" and plan in FAST_PLANS else set())
         print(f"選べる{label}（{key}）: " + "、".join(x for x in names if x not in used))
+    print("今日の進み方: " + ("さくさく（1つの見出しは3〜5文。rules/daily_plan.md「2-3.」）" if plan in FAST_PLANS else "ふつう（静かな日・じっくりの日にしてよい）"))
+    s = scheduled(day)
+    if s:
+        print(f"★ 本人と決めた予定: {s['main_keyword']}（{s['memo']}）→ これで書く")
     print()
     rows = options(day)
     good = [t for t in rows if not t["ng"]]
